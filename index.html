@@ -2329,13 +2329,34 @@
       });
     }
 
+    // Надёжная автосинхронизация с любого устройства (Realtime + fallback polling)
+    let _rsvpPollTimer = null;
+    function startRsvpSyncWatchdog() {
+      if (_rsvpPollTimer) clearInterval(_rsvpPollTimer);
+      _rsvpPollTimer = setInterval(async () => {
+        if (!sb || !currentInvitationId) return;
+        const before = JSON.stringify(rsvps);
+        await loadRsvpsFromCloud(currentInvitationId);
+        if (JSON.stringify(rsvps) !== before && showDashboard) {
+          renderDashboard();
+        }
+      }, 4000);
+    }
+
     // Load cloud data on startup
     (async () => {
       if (currentInvitationSlug) {
         await openCloudInvitationBySlug(currentInvitationSlug, mode === 'admin');
-      }
-      if (mode === 'builder') {
-        await loadCloudClients();
+        startRsvpSyncWatchdog();
+      } else if (mode === 'builder') {
+        const list = await loadCloudClients();
+        // Автоматически подключаем редактор к последнему приглашению в облаке
+        if (list && list.length > 0) {
+          const slugInput = document.getElementById('inp_cloudSlug');
+          const preferredSlug = (slugInput && slugInput.value.trim()) || list[0].slug;
+          await openCloudInvitationBySlug(preferredSlug, false);
+          startRsvpSyncWatchdog();
+        }
       }
     })();
   </script>
