@@ -147,8 +147,14 @@
 
     /* HERO + 10 EDGES + DRAGGABLE TEXT */
     .inv-hero { min-height: 500px; padding: 56px 26px 68px; display: flex; flex-direction: column; justify-content: flex-end; color: #fff; position: relative; background-color: var(--inv-primary); background-size: cover; background-position: center; }
-    .inv-hero-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0.38) 55%, var(--inv-primary) 100%); opacity: 0.88; }
+    .inv-hero-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0.38) 55%, var(--inv-primary) 100%); opacity: 0.88; transition: all 0.25s; }
     .hero-edge-fade .inv-hero-overlay { background: linear-gradient(to bottom, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.32) 52%, var(--inv-bg) 100%); opacity: 1; }
+    /* Kaane tausta / varju (shadow) režiimid */
+    .hero-bg-clean .inv-hero-overlay { background: none !important; opacity: 0 !important; display: none !important; }
+    .hero-bg-solid .inv-hero-overlay { background: none !important; opacity: 0 !important; display: none !important; }
+    .hero-bg-solid { background-image: none !important; background-color: var(--inv-hero-bg, var(--inv-primary)) !important; }
+    .hero-bg-dark .inv-hero-overlay { background: linear-gradient(to bottom, rgba(0,0,0,0.22) 0%, rgba(0,0,0,0.48) 55%, var(--inv-bg) 100%) !important; opacity: 1 !important; }
+    .hero-bg-light .inv-hero-overlay { background: linear-gradient(to bottom, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.45) 58%, var(--inv-bg) 100%) !important; opacity: 1 !important; }
     .hero-edge-fade .inv-hero-content { padding-bottom: 24px; }
     .hero-edge-arch { border-radius: 0 0 50% 50% / 0 0 14% 14%; }
     .hero-edge-torn { clip-path: polygon(0 0, 100% 0, 100% 93%, 93% 97%, 86% 92%, 78% 98%, 70% 93%, 62% 97%, 54% 92%, 46% 98%, 38% 93%, 30% 97%, 22% 92%, 14% 97%, 7% 93%, 0 96%); }
@@ -402,6 +408,15 @@
 
           <div class="card">
             <h2 class="card-title">Kaane serv &amp; päevakava joon</h2>
+            <div class="field">
+              <label>Kaane tausta &amp; varju stiil</label>
+              <select id="selHeroBgMode">
+                <option value="light">Hele vari / üleminek (Light shadow)</option>
+                <option value="dark">Tume vari / üleminek (Dark shadow)</option>
+                <option value="clean">Puhas pilt (ilma varjuta)</option>
+                <option value="solid">Puhas ühevärviline taust (ilma pildi ja varjuta)</option>
+              </select>
+            </div>
             <div class="field">
               <label>Kaane foto alumine serv (10 varianti)</label>
               <select id="selHeroEdge">
@@ -1009,6 +1024,7 @@
         heroBgColor: '#244B8A', heroTextColor: '#FFFFFF',
         fontDisplay: "'Great Vibes', cursive", fontBody: "'Cormorant Garamond', serif",
         heroEdge: 'fade',
+        heroBgMode: 'light',
         timelineStyle: 'wave',
         namesLayout: 'auto',
         namesSize: 56,
@@ -1510,8 +1526,10 @@
             const hDate = config.heroOffsets?.date || { x: 0, y: 0 };
 
             const bdLayer = document.getElementById('heroBackdropLayer');
+            const bgMode = config.heroBgMode || 'light';
+            const bgImgStyle = bgMode === 'solid' ? 'background-image:none;' : `background-image:url('${esc(config.heroImg)}');`;
             if (bdLayer) {
-              bdLayer.innerHTML = `<div class="inv-hero hero-edge-${config.heroEdge || 'fade'}" style="background-image:url('${esc(config.heroImg)}'); min-height:500px; height:500px; padding:0; margin:0; width:100%;"><div class="inv-hero-overlay"></div></div>`;
+              bdLayer.innerHTML = `<div class="inv-hero hero-edge-${config.heroEdge || 'fade'} hero-bg-${bgMode}" style="${bgImgStyle} min-height:500px; height:500px; padding:0; margin:0; width:100%;"><div class="inv-hero-overlay"></div></div>`;
             }
             html += `<section class="inv-hero hero-edge-${config.heroEdge || 'fade'}" style="background:transparent !important; box-shadow:none !important; border:none !important;">
               <div class="inv-hero-content" style="text-align:center;">
@@ -2171,6 +2189,7 @@
     } else {
       renderStylePresets(); syncColorPickers(); renderBlocksTab(); syncTextInputs(); renderStickerLibrary(); renderStickerLayers(); renderSpacersEditor(); renderTemplatesList();
       document.getElementById('selHeroEdge').value = config.heroEdge || 'fade';
+      const shbm = document.getElementById('selHeroBgMode'); if (shbm) shbm.value = config.heroBgMode || 'light';
       document.getElementById('selTimeline').value = config.timelineStyle || 'wave';
       updateMainViewVisibility();
 
@@ -2181,6 +2200,7 @@
       }));
 
       document.getElementById('selHeroEdge').addEventListener('change', e => { config.heroEdge = e.target.value; saveAll(); renderInvitation(); });
+      document.getElementById('selHeroBgMode').addEventListener('change', e => { config.heroBgMode = e.target.value; saveAll(); renderInvitation(); });
       document.getElementById('selTimeline').addEventListener('change', e => { config.timelineStyle = e.target.value; saveAll(); applyThemeVariables(); renderInvitation(); });
       ['pickPrimary','pickAccent','pickBg','pickHeroBg','pickHeroText'].forEach(id => {
         const el = document.getElementById(id);
