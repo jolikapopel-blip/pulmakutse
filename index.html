@@ -312,10 +312,18 @@
     .rsvp-submit-btn { width: 100%; padding: 12px; border: none; border-radius: 99px; background: var(--inv-primary); color: #fff; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; cursor: pointer; margin-top: 4px; }
     .bstyle-wave .inv-rsvp-form, .bstyle-solid .inv-rsvp-form { background: rgba(255, 255, 255, 0.96); padding: 18px; border-radius: 16px; }
 
-    /* Stickers — layered above OR behind content */
+    /* Stickers — layered ABOVE hero background/photo, behind OR in front of text */
     .sticker-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
     #stickerLayerFront { z-index: 25; }
-    #stickerLayerBack { z-index: 1; }
+    #stickerLayerBack { z-index: 5; }
+    #invitationContent { position: relative; z-index: 10; background: transparent; }
+    .inv-hero { background-color: var(--inv-hero-bg, var(--inv-primary)) !important; }
+    .inv-hero-content { position: relative; z-index: 12; color: var(--inv-hero-text, #ffffff); }
+    .inv-hero-content .inv-names { color: var(--inv-hero-text, #ffffff); }
+    .inv-hero-content .inv-date { color: var(--inv-hero-text, #ffffff); }
+    .inv-hero-content .inv-subtitle { color: var(--inv-hero-text, #ffffff) !important; opacity: 0.9; }
+    /* When hero uses a separate backdrop element inside previewFrame, keep it below #stickerLayerBack */
+    .inv-hero-backdrop-fixed { position: absolute; top: 0; left: 0; right: 0; height: 500px; z-index: 0; pointer-events: none; background-size: cover; background-position: center; background-color: var(--inv-hero-bg, var(--inv-primary)); }
     .placed-sticker { position: absolute; pointer-events: none; cursor: default; touch-action: none; user-select: none; transform-origin: center; }
     body.mode-builder .placed-sticker { pointer-events: auto; cursor: move; }
     .placed-sticker.selected { outline: 2px dashed var(--ui-primary); outline-offset: 3px; border-radius: 6px; }
@@ -432,6 +440,10 @@
               <label class="color-box"><input type="color" id="pickPrimary"><span>Põhi</span></label>
               <label class="color-box"><input type="color" id="pickAccent"><span>Aktsent</span></label>
               <label class="color-box"><input type="color" id="pickBg"><span>Taust</span></label>
+            </div>
+            <div class="row-2" style="margin-top:8px;">
+              <label class="color-box"><input type="color" id="pickHeroBg"><span>Kaane taust</span></label>
+              <label class="color-box"><input type="color" id="pickHeroText"><span>Nimede tekst</span></label>
             </div>
             <div style="margin-top:12px;">
               <button class="btn btn-secondary btn-block btn-sm" id="saveCustomStyleBtn">+ Salvesta oma stiil</button>
@@ -677,6 +689,7 @@
 
       <div class="preview-scroll" id="previewScroll">
         <div class="preview-frame" id="previewFrame">
+          <div id="heroBackdropLayer" style="position:absolute; top:0; left:0; right:0; z-index:0; pointer-events:none;"></div>
           <div class="sticker-layer" id="stickerLayerBack"></div>
           <div id="invitationContent"></div>
           <div class="sticker-layer" id="stickerLayerFront"></div>
@@ -993,6 +1006,7 @@
       return {
         styleId: 'blue-botanical',
         primaryColor: '#244B8A', accentColor: '#8AB4E8', bgColor: '#FFFFFF', surfaceColor: '#f2f6fc', textColor: '#1d2630',
+        heroBgColor: '#244B8A', heroTextColor: '#FFFFFF',
         fontDisplay: "'Great Vibes', cursive", fontBody: "'Cormorant Garamond', serif",
         heroEdge: 'fade',
         timelineStyle: 'wave',
@@ -1098,6 +1112,8 @@
       r.setProperty('--inv-bg', config.bgColor);
       r.setProperty('--inv-surface', config.surfaceColor || '#f5f3ef');
       r.setProperty('--inv-text', config.textColor || '#1f2428');
+      r.setProperty('--inv-hero-bg', config.heroBgColor || config.primaryColor);
+      r.setProperty('--inv-hero-text', config.heroTextColor || '#FFFFFF');
       r.setProperty('--inv-font-display', config.fontDisplay);
       r.setProperty('--inv-font-body', config.fontBody);
       r.setProperty('--inv-border', `1px solid ${config.primaryColor}33`);
@@ -1134,6 +1150,8 @@
       document.getElementById('pickPrimary').value = config.primaryColor;
       document.getElementById('pickAccent').value = config.accentColor;
       document.getElementById('pickBg').value = config.bgColor;
+      const phb = document.getElementById('pickHeroBg'); if (phb) phb.value = config.heroBgColor || config.primaryColor;
+      const pht = document.getElementById('pickHeroText'); if (pht) pht.value = config.heroTextColor || '#FFFFFF';
     }
 
     function renderBlocksTab() {
@@ -1491,8 +1509,11 @@
             const hNames = config.heroOffsets?.names || { x: 0, y: 0 };
             const hDate = config.heroOffsets?.date || { x: 0, y: 0 };
 
-            html += `<section class="inv-hero hero-edge-${config.heroEdge || 'fade'}" style="background-image:url('${esc(config.heroImg)}')">
-              <div class="inv-hero-overlay"></div>
+            const bdLayer = document.getElementById('heroBackdropLayer');
+            if (bdLayer) {
+              bdLayer.innerHTML = `<div class="inv-hero hero-edge-${config.heroEdge || 'fade'}" style="background-image:url('${esc(config.heroImg)}'); min-height:500px; height:500px; padding:0; margin:0; width:100%;"><div class="inv-hero-overlay"></div></div>`;
+            }
+            html += `<section class="inv-hero hero-edge-${config.heroEdge || 'fade'}" style="background:transparent !important; box-shadow:none !important; border:none !important;">
               <div class="inv-hero-content" style="text-align:center;">
                 <div>
                   <div class="inv-subtitle hero-drag" data-hero-drag="sub" style="color:rgba(255,255,255,0.9); transform:translate(${hSub.x}px, ${hSub.y}px);">Meie pulmapäev</div>
@@ -2161,7 +2182,18 @@
 
       document.getElementById('selHeroEdge').addEventListener('change', e => { config.heroEdge = e.target.value; saveAll(); renderInvitation(); });
       document.getElementById('selTimeline').addEventListener('change', e => { config.timelineStyle = e.target.value; saveAll(); applyThemeVariables(); renderInvitation(); });
-      ['pickPrimary','pickAccent','pickBg'].forEach(id => document.getElementById(id).addEventListener('input', e => { if (id==='pickPrimary') config.primaryColor=e.target.value; if (id==='pickAccent') config.accentColor=e.target.value; if (id==='pickBg') config.bgColor=e.target.value; applyThemeVariables(); renderInvitation(); saveAll(); }));
+      ['pickPrimary','pickAccent','pickBg','pickHeroBg','pickHeroText'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('input', e => {
+          if (id==='pickPrimary') config.primaryColor=e.target.value;
+          if (id==='pickAccent') config.accentColor=e.target.value;
+          if (id==='pickBg') config.bgColor=e.target.value;
+          if (id==='pickHeroBg') config.heroBgColor=e.target.value;
+          if (id==='pickHeroText') config.heroTextColor=e.target.value;
+          applyThemeVariables(); renderInvitation(); saveAll();
+        });
+      });
       document.getElementById('saveCustomStyleBtn').addEventListener('click', () => { const ns = { id:'custom-'+Date.now(), name:`Oma stiil #${customStyles.length+1}`, primary:config.primaryColor, accent:config.accentColor, bg:config.bgColor, surface:config.surfaceColor, text:config.textColor, fontDisplay:config.fontDisplay, fontBody:config.fontBody }; customStyles.push(ns); config.styleId=ns.id; saveAll(); renderStylePresets(); showToast('Oma stiil salvestatud!'); });
 
       document.getElementById('inp_namesLayout').addEventListener('change', e => { config.namesLayout = e.target.value; saveAll(); renderInvitation(); });
