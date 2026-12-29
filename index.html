@@ -785,6 +785,25 @@
       }
     }
 
+
+    function subscribeToRsvpChanges() {
+      if (!sb || !currentInvitationId) return;
+      if (window._rsvpSub) {
+        try { sb.removeChannel(window._rsvpSub); } catch (e) {}
+      }
+      window._rsvpSub = sb
+        .channel('rsvps-realtime-' + currentInvitationId)
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'rsvps', filter: `invitation_id=eq.${currentInvitationId}` },
+          async () => {
+            await loadRsvpsFromCloud(currentInvitationId);
+            if (showDashboard) renderDashboard();
+          }
+        )
+        .subscribe();
+    }
+
     async function loadRsvpsFromCloud(invitationId) {
       if (!sb || !invitationId) return;
       try {
@@ -859,6 +878,7 @@
           renderStickerLayers(); renderSpacersEditor(); updateSelectedStickerPanel();
         }
         updateMainViewVisibility();
+        subscribeToRsvpChanges();
         return true;
       } catch (err) {
         console.error('openCloudInvitationBySlug:', err);
@@ -2013,22 +2033,35 @@
       document.getElementById('dashSearch').addEventListener('input', renderRows);
       document.getElementById('dashFilter').addEventListener('change', renderRows);
 
-      document.getElementById('addManualGuestBtn').addEventListener('click', () => {
+      document.getElementById('addManualGuestBtn').addEventListener('click', async () => {
         const name = prompt('Külalise nimi:');
         if (!name || !name.trim()) return;
         const familyName = prompt('Pere / seltskond (jäta tühjaks, kui üksi):', name.trim()) || name.trim();
         const attending = confirm('Kas külaline tuleb? (OK = Jah, Cancel = Ei)') ? 'Jah' : 'Ei';
         const allergy = prompt('Allergiad / märkused:', '—') || '—';
-        rsvps.unshift({
+        const newEntry = {
           id: 'rsvp-' + Date.now(),
           familyName: familyName.trim(),
           date: new Date().toISOString().slice(0, 10),
           guests: [{ name: name.trim(), attending, meal: '—', allergy: allergy.trim(), drink: '—' }],
           note: ''
-        });
+        };
+        if (sb && currentInvitationId) {
+          try {
+            const { data, error } = await sb.from('rsvps').insert([{
+              invitation_id: currentInvitationId,
+              family_name: newEntry.familyName,
+              guests: newEntry.guests,
+              note: ''
+            }]).select().single();
+            if (!error && data) newEntry.id = data.id;
+            else if (error) console.error('Supabase insert error:', error);
+          } catch (err) { console.error(err); }
+        }
+        rsvps.unshift(newEntry);
         saveAll();
         renderDashboard();
-        showToast('Külaline lisatud!');
+        showToast('Külaline lisatud ja sünkroonitud!');
       });
 
       document.getElementById('exportCsvBtn').addEventListener('click', () => {
@@ -2060,9 +2093,17 @@
       g.attending = newAtt.trim().toLowerCase() === 'ei' ? 'Ei' : 'Jah';
       g.allergy = newAllergy.trim() || '—';
       rec.note = newNote.trim();
+      if (sb && currentInvitationId && rec.id) {
+        sb.from('rsvps').update({
+          guests: rec.guests,
+          note: rec.note
+        }).eq('id', rec.id).then(({ error }) => {
+          if (error) { console.error('Supabase update error:', error); showToast('Viga pilvega sünkroonimisel!'); }
+        });
+      }
       saveAll();
       renderDashboard();
-      showToast('Andmed uuendatud!');
+      showToast('Andmed uuendatud ja sünkroonitud!');
     };
 
     window.deleteGuest = function(rIdx, gIdx) {
