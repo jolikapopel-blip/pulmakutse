@@ -163,8 +163,8 @@
     .inv-names { font-family: var(--inv-font-display); font-size: 56px; line-height: 0.96; margin: 8px 0 12px; text-shadow: 0 2px 14px rgba(0,0,0,0.28); }
     .inv-date { font-family: 'Inter', sans-serif; font-size: 13px; letter-spacing: 0.3em; text-transform: uppercase; opacity: 0.95; }
 
-    .inv-hero-content .hero-drag { cursor: move; position: relative; display: inline-block; touch-action: none; user-select: none; }
-    .inv-hero-content .hero-drag:hover { outline: 1.5px dashed rgba(255,255,255,0.75); outline-offset: 4px; border-radius: 6px; }
+    body.mode-builder .inv-hero-content .hero-drag { cursor: move; position: relative; display: inline-block; touch-action: none; user-select: none; }
+    body.mode-builder .inv-hero-content .hero-drag:hover { outline: 1.5px dashed rgba(255,255,255,0.75); outline-offset: 4px; border-radius: 6px; }
     .names-stack { display: flex !important; flex-direction: column; align-items: center; line-height: 0.92; }
     .names-stack .hero-amp { font-size: 0.72em; margin: 2px 0; }
 
@@ -316,7 +316,8 @@
     .sticker-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
     #stickerLayerFront { z-index: 25; }
     #stickerLayerBack { z-index: 1; }
-    .placed-sticker { position: absolute; pointer-events: auto; cursor: move; touch-action: none; user-select: none; transform-origin: center; }
+    .placed-sticker { position: absolute; pointer-events: none; cursor: default; touch-action: none; user-select: none; transform-origin: center; }
+    body.mode-builder .placed-sticker { pointer-events: auto; cursor: move; }
     .placed-sticker.selected { outline: 2px dashed var(--ui-primary); outline-offset: 3px; border-radius: 6px; }
     .placed-sticker img { display: block; width: 100%; height: auto; pointer-events: none; }
     .inv-spacer.edit-mode { border-top: 1px dashed #c89d54; border-bottom: 1px dashed #c89d54; background: rgba(245,222,179,0.16); position: relative; }
@@ -2026,6 +2027,7 @@
     }
 
     checkHashMode(); applyThemeVariables();
+    if (mode === 'builder') document.body.classList.add('mode-builder');
     if (mode !== 'builder') {
       document.getElementById('sidebar').style.display = 'none';
       document.getElementById('mainToolbar').style.display = 'none';
