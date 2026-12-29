@@ -1,0 +1,2230 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Online-Kutsete Stuudio Builder PRO — Pulmakutse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Caveat:wght@500;700&family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Great+Vibes&family=Inter:wght@400;500;600;700&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ui-bg: #efeae2;
+      --ui-panel: #ffffff;
+      --ui-border: #e3dcd2;
+      --ui-text: #1f2428;
+      --ui-muted: #687078;
+      --ui-primary: #244B8A;
+      --ui-primary-hover: #1b3a6d;
+      --ui-danger: #b42318;
+      --ui-radius: 12px;
+
+      /* Dynamic Invitation Theme Variables */
+      --inv-primary: #244B8A;
+      --inv-accent: #8AB4E8;
+      --inv-bg: #FFFFFF;
+      --inv-surface: #f4f7fc;
+      --inv-text: #1d2630;
+      --inv-muted: #5a6778;
+      --inv-font-display: 'Great Vibes', cursive;
+      --inv-font-body: 'Cormorant Garamond', serif;
+      --inv-border: 1px solid rgba(36, 75, 138, 0.22);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; height: 100%; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; color: var(--ui-text); background: var(--ui-bg); }
+    button, input, textarea, select { font-family: inherit; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #c9c1b5; border-radius: 99px; }
+
+    /* SPLIT-SCREEN STUDIO LAYOUT */
+    .studio-app { display: flex; height: 100vh; width: 100%; overflow: hidden; }
+    .sidebar { width: 410px; max-width: 100%; background: var(--ui-panel); border-right: 1px solid var(--ui-border); display: flex; flex-direction: column; flex-shrink: 0; z-index: 20; box-shadow: 4px 0 24px rgba(0,0,0,0.05); }
+    .sidebar-header { padding: 15px 18px; background: linear-gradient(135deg, #1d2c44, #2d466d); color: #fff; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+    .sidebar-header h1 { margin: 0; font-size: 15px; font-weight: 700; }
+    .sidebar-header p { margin: 2px 0 0; font-size: 11px; opacity: 0.8; }
+    .badge-studio { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; background: rgba(255,255,255,0.16); padding: 4px 8px; border-radius: 99px; }
+
+    .tabs { display: grid; grid-template-columns: repeat(5, 1fr); border-bottom: 1px solid var(--ui-border); background: #faf8f5; flex-shrink: 0; }
+    .tab-btn { border: none; background: transparent; padding: 11px 4px; font-size: 10.5px; font-weight: 600; color: var(--ui-muted); cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; white-space: nowrap; }
+    .tab-btn:hover { color: var(--ui-text); background: #f3efe9; }
+    .tab-btn.active { color: var(--ui-primary); border-bottom-color: var(--ui-primary); background: #fff; }
+
+    .sidebar-body { flex: 1; overflow-y: auto; padding: 16px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card { background: #faf8f5; border: 1px solid var(--ui-border); border-radius: var(--ui-radius); padding: 14px; margin-bottom: 14px; }
+    .card-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ui-primary); margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .field { margin-bottom: 10px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label { display: block; font-size: 11px; font-weight: 600; color: var(--ui-muted); margin-bottom: 4px; }
+    .field input[type="text"], .field input[type="url"], .field input[type="date"], .field input[type="password"], .field input[type="number"], .field textarea, .field select {
+      width: 100%; padding: 8px 10px; border: 1px solid #d4cdc2; border-radius: 8px; font-size: 12px; background: #fff; color: var(--ui-text);
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: none; border-radius: 9px; padding: 9px 14px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .btn-block { width: 100%; }
+    .btn-primary { background: var(--ui-primary); color: #fff; }
+    .btn-primary:hover { background: var(--ui-primary-hover); }
+    .btn-secondary { background: #ece7df; color: var(--ui-text); }
+    .btn-secondary:hover { background: #e0d9ce; }
+    .btn-outline { background: #fff; border: 1px solid #d4cdc2; color: var(--ui-text); }
+    .btn-outline:hover { background: #f6f3ee; }
+    .btn-danger { background: #fee4e2; color: var(--ui-danger); }
+    .btn-sm { padding: 5px 9px; font-size: 11px; border-radius: 7px; }
+
+    .style-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 4px; }
+    .style-card { border: 2px solid var(--ui-border); border-radius: 10px; padding: 9px; background: #fff; cursor: pointer; text-align: left; transition: all 0.18s; }
+    .style-card:hover { transform: translateY(-1px); border-color: #b7afa3; }
+    .style-card.active { border-color: var(--ui-primary); box-shadow: 0 0 0 2px rgba(36,75,138,0.16); }
+    .style-swatches { display: flex; gap: 4px; margin-bottom: 6px; }
+    .style-dot { width: 18px; height: 18px; border-radius: 99px; border: 1px solid rgba(0,0,0,0.12); }
+    .style-name { font-size: 11px; font-weight: 700; color: var(--ui-text); line-height: 1.25; }
+    .style-fonts { font-size: 9.5px; color: var(--ui-muted); margin-top: 2px; }
+
+    .color-box { display: flex; align-items: center; gap: 6px; background: #fff; border: 1px solid #d4cdc2; border-radius: 8px; padding: 4px 6px; }
+    .color-box input[type="color"] { width: 24px; height: 24px; border: none; background: transparent; padding: 0; cursor: pointer; }
+    .color-box span { font-size: 10px; font-weight: 600; color: var(--ui-muted); }
+
+    /* Block Reorder List + Per-block Style Dropdown */
+    .block-item { background: #fff; border: 1px solid var(--ui-border); border-radius: 9px; padding: 8px 10px; margin-bottom: 7px; }
+    .block-item-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .block-item-top label { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; cursor: pointer; flex: 1; }
+    .block-item-top input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--ui-primary); cursor: pointer; }
+    .block-style-select { width: 100%; padding: 5px 8px; border: 1px solid #dfd8ce; border-radius: 7px; font-size: 11px; background: #faf8f5; color: var(--ui-text); }
+    .block-arrows { display: flex; gap: 3px; }
+    .arrow-btn { width: 24px; height: 24px; border: 1px solid #d4cdc2; background: #faf8f5; border-radius: 6px; cursor: pointer; font-size: 11px; display: flex; align-items: center; justify-content: center; }
+    .arrow-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* Sticker Library & Layers */
+    .sticker-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+    .sticker-thumb { aspect-ratio: 1; border: 1px solid #d4cdc2; border-radius: 9px; background: repeating-conic-gradient(#f3f3f3 0% 25%, #fff 0% 50%) 50% / 12px 12px; padding: 6px; cursor: pointer; position: relative; display: flex; align-items: center; justify-content: center; }
+    .sticker-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; pointer-events: none; }
+    .sticker-del { position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; border-radius: 99px; border: none; background: rgba(180,35,24,0.9); color: #fff; font-size: 10px; cursor: pointer; }
+
+    .layer-item { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--ui-border); border-radius: 9px; padding: 6px 8px; margin-bottom: 6px; cursor: pointer; }
+    .layer-item.active { border-color: var(--ui-primary); background: #f2f6fc; }
+    .layer-thumb { width: 34px; height: 34px; border-radius: 6px; background: repeating-conic-gradient(#f3f3f3 0% 25%, #fff 0% 50%) 50% / 8px 8px; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; border: 1px solid #e3dcd2; }
+    .layer-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .layer-info { flex: 1; min-width: 0; font-size: 11px; }
+    .layer-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .layer-meta { font-size: 9.5px; color: var(--ui-muted); }
+
+    .sched-row { display: grid; grid-template-columns: 68px 1fr 28px; gap: 6px; margin-bottom: 6px; align-items: center; }
+
+    /* Saved Templates */
+    .tpl-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #fff; border: 1px solid var(--ui-border); border-radius: 9px; padding: 8px 10px; margin-bottom: 7px; }
+    .tpl-info { min-width: 0; flex: 1; }
+    .tpl-name { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tpl-meta { font-size: 10px; color: var(--ui-muted); }
+
+    /* RIGHT MAIN AREA */
+    .main-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; background: var(--ui-bg); }
+    .toolbar { height: 54px; background: #fff; border-bottom: 1px solid var(--ui-border); padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-shrink: 0; }
+    .toolbar-group { display: flex; align-items: center; gap: 6px; }
+    .view-pill { display: inline-flex; background: #f2ede5; padding: 3px; border-radius: 99px; }
+    .view-pill button { border: none; background: transparent; padding: 5px 13px; border-radius: 99px; font-size: 11.5px; font-weight: 600; color: var(--ui-muted); cursor: pointer; }
+    .view-pill button.active { background: var(--ui-primary); color: #fff; box-shadow: 0 2px 6px rgba(36,75,138,0.25); }
+
+    .preview-scroll { flex: 1; overflow-y: auto; padding: 24px 16px 60px; display: flex; justify-content: center; align-items: flex-start; }
+    .preview-frame { width: 390px; max-width: 100%; background: var(--inv-bg); color: var(--inv-text); font-family: var(--inv-font-body); border-radius: 26px; box-shadow: 0 24px 70px rgba(0,0,0,0.16); border: 1px solid rgba(0,0,0,0.08); overflow: hidden; position: relative; transition: width 0.3s cubic-bezier(0.22,1,0.36,1); }
+    .preview-frame.desktop { width: 720px; border-radius: 18px; }
+
+    /* =========================================================================
+       INVITATION BLOCKS
+       ========================================================================= */
+    #invitationContent { position: relative; z-index: 10; }
+    .inv-section { padding: 40px 24px; text-align: center; position: relative; }
+    .inv-title { font-family: var(--inv-font-display); font-size: 46px; line-height: 1.05; color: var(--inv-primary); margin: 0 0 12px; font-weight: 400; }
+    .inv-subtitle { font-size: 11px; font-family: 'Inter', sans-serif; text-transform: uppercase; letter-spacing: 0.22em; color: var(--inv-muted); margin-bottom: 10px; }
+    .inv-text { font-size: 16px; line-height: 1.65; max-width: 520px; margin: 0 auto; white-space: pre-line; }
+
+    /* HERO + 10 EDGES + DRAGGABLE TEXT */
+    .inv-hero { min-height: 500px; padding: 56px 26px 68px; display: flex; flex-direction: column; justify-content: flex-end; color: #fff; position: relative; background-color: var(--inv-primary); background-size: cover; background-position: center; }
+    .inv-hero-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0.38) 55%, var(--inv-primary) 100%); opacity: 0.88; }
+    .hero-edge-fade .inv-hero-overlay { background: linear-gradient(to bottom, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.32) 52%, var(--inv-bg) 100%); opacity: 1; }
+    .hero-edge-fade .inv-hero-content { padding-bottom: 24px; }
+    .hero-edge-arch { border-radius: 0 0 50% 50% / 0 0 14% 14%; }
+    .hero-edge-torn { clip-path: polygon(0 0, 100% 0, 100% 93%, 93% 97%, 86% 92%, 78% 98%, 70% 93%, 62% 97%, 54% 92%, 46% 98%, 38% 93%, 30% 97%, 22% 92%, 14% 97%, 7% 93%, 0 96%); }
+    .hero-edge-diagonal { clip-path: polygon(0 0, 100% 0, 100% 88%, 0 100%); }
+    .hero-edge-vcut { clip-path: polygon(0 0, 100% 0, 100% 90%, 50% 100%, 0 90%); }
+    .hero-edge-oval { border-radius: 0 0 120px 120px; }
+    .hero-edge-double { border-bottom: 6px double var(--inv-accent); }
+    .hero-edge-slant { clip-path: polygon(0 0, 100% 0, 100% 96%, 0 84%); }
+    .hero-edge-soft { border-radius: 0 0 28px 28px; margin: 10px 10px 0; min-height: 460px; }
+
+    .inv-hero-content { position: relative; z-index: 2; }
+    .inv-names { font-family: var(--inv-font-display); font-size: 56px; line-height: 0.96; margin: 8px 0 12px; text-shadow: 0 2px 14px rgba(0,0,0,0.28); }
+    .inv-date { font-family: 'Inter', sans-serif; font-size: 13px; letter-spacing: 0.3em; text-transform: uppercase; opacity: 0.95; }
+
+    .inv-hero-content .hero-drag { cursor: move; position: relative; display: inline-block; touch-action: none; user-select: none; }
+    .inv-hero-content .hero-drag:hover { outline: 1.5px dashed rgba(255,255,255,0.75); outline-offset: 4px; border-radius: 6px; }
+    .names-stack { display: flex !important; flex-direction: column; align-items: center; line-height: 0.92; }
+    .names-stack .hero-amp { font-size: 0.72em; margin: 2px 0; }
+
+    /* Универсальное перетаскивание любых элементов */
+    .is-draggable {
+      cursor: move !important;
+      position: relative;
+      touch-action: none;
+      user-select: none;
+      transition: outline-color 0.15s;
+    }
+    .is-draggable:hover {
+      outline: 1.5px dashed rgba(36, 75, 138, 0.55);
+      outline-offset: 4px;
+      border-radius: 6px;
+    }
+    .bstyle-wave .is-draggable:hover,
+    .bstyle-solid .is-draggable:hover,
+    .inv-hero .is-draggable:hover {
+      outline-color: rgba(255, 255, 255, 0.8);
+    }
+    .is-draggable.dragging-now {
+      outline: 2px solid var(--inv-primary) !important;
+      outline-offset: 4px;
+      z-index: 40;
+    }
+
+    /* Мини-инспектор выбранной детали */
+    .detail-inspector {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      width: 264px;
+      background: #fff;
+      border: 1px solid var(--ui-border);
+      border-radius: 14px;
+      box-shadow: 0 14px 40px rgba(0,0,0,0.14);
+      padding: 12px 14px;
+      z-index: 999;
+      font-size: 11px;
+      display: none;
+    }
+    .detail-inspector.show { display: block; }
+    .detail-inspector-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      color: var(--ui-primary);
+      margin-bottom: 8px;
+    }
+    .detail-inspector label {
+      display: flex;
+      justify-content: space-between;
+      color: var(--ui-muted);
+      font-weight: 600;
+      margin-top: 6px;
+    }
+    .detail-inspector input[type="range"] { width: 100%; margin: 2px 0 4px; }
+
+    /* 10 INDIVIDUAL BLOCK STYLES */
+    .blk-wrap { position: relative; }
+    .blk-inner { max-width: 460px; margin: 0 auto; transition: all 0.2s; }
+    .wave-edge { display: block; width: 100%; height: 42px; line-height: 0; }
+
+    .bstyle-none .inv-section { background: transparent; }
+    .bstyle-wave .inv-section, .bstyle-solid .inv-section { background: var(--inv-primary); color: #fff; padding: 28px 24px 34px; }
+    .bstyle-wave .inv-title, .bstyle-solid .inv-title { color: #fff; }
+    .bstyle-wave .inv-text, .bstyle-solid .inv-text, .bstyle-wave .inv-subtitle, .bstyle-solid .inv-subtitle { color: rgba(255,255,255,0.9); }
+    .bstyle-wave .inv-btn-primary, .bstyle-solid .inv-btn-primary { background: #fff; color: var(--inv-primary); }
+    .bstyle-shadow .blk-inner { background: #fff; padding: 28px 22px; border-radius: 20px; box-shadow: 0 14px 38px rgba(0,0,0,0.07); }
+    .bstyle-thin .blk-inner { padding: 26px 20px; border: 1px solid rgba(0,0,0,0.14); border-radius: 14px; background: rgba(255,255,255,0.55); }
+    .bstyle-double .blk-inner { padding: 28px 20px; border: 4px double var(--inv-primary); border-radius: 8px; }
+    .bstyle-arch .blk-inner { padding: 40px 22px 26px; border: 1.5px solid var(--inv-primary); border-radius: 160px 160px 18px 18px; background: var(--inv-surface); }
+    .bstyle-lines .blk-inner { padding: 24px 12px; border-top: 1px solid var(--inv-primary); border-bottom: 1px solid var(--inv-primary); }
+    .bstyle-accent .blk-inner { padding: 22px 20px; border-left: 4px solid var(--inv-primary); background: var(--inv-surface); border-radius: 0 16px 16px 0; text-align: left; }
+    .bstyle-pill .blk-inner { padding: 28px 22px; background: var(--inv-surface); border-radius: 42px; }
+
+    /* Music Player */
+    .inv-music-box { background: var(--inv-surface); border: var(--inv-border); border-radius: 16px; padding: 14px 18px; max-width: 340px; margin: 0 auto; display: flex; align-items: center; gap: 14px; text-align: left; color: var(--inv-text); }
+    .inv-play-btn { width: 42px; height: 42px; border-radius: 99px; border: none; background: var(--inv-primary); color: #fff; font-size: 15px; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+
+    /* Countdown */
+    .inv-countdown { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 340px; margin: 14px auto 0; }
+    .inv-cd-item { background: var(--inv-surface); border: var(--inv-border); border-radius: 12px; padding: 12px 4px; color: var(--inv-text); }
+    .inv-cd-num { font-size: 28px; font-weight: 600; color: var(--inv-primary); line-height: 1; font-variant-numeric: tabular-nums; }
+    .inv-cd-lbl { font-family: 'Inter', sans-serif; font-size: 9px; text-transform: uppercase; letter-spacing: 0.14em; color: var(--inv-muted); margin-top: 6px; }
+
+    /* Calendar */
+    .inv-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px 2px; max-width: 320px; margin: 12px auto 0; font-family: 'Inter', sans-serif; font-size: 12px; }
+    .inv-cal-head { font-size: 10px; font-weight: 700; color: var(--inv-muted); padding-bottom: 4px; }
+    .inv-cal-day { padding: 6px 0; }
+    .inv-cal-day.selected { color: #fff; font-weight: 700; background: var(--inv-primary); border-radius: 99px; }
+
+    /* 10 Timeline Variants */
+    .inv-sched-wrap { max-width: 340px; margin: 16px auto 0; position: relative; text-align: left; }
+    .inv-sched-item { position: relative; padding: 9px 0 14px 34px; }
+    .inv-sched-time { font-family: 'Inter', sans-serif; font-size: 13.5px; font-weight: 700; color: var(--inv-primary); display: inline-block; }
+    .bstyle-wave .inv-sched-time, .bstyle-solid .inv-sched-time { color: #fff; }
+    .inv-sched-title { font-size: 15.5px; }
+
+    .tl-line .inv-sched-wrap { border-left: 2px solid var(--inv-primary); }
+    .tl-line .inv-sched-item::before { content:''; position:absolute; left:-6px; top:14px; width:10px; height:10px; border-radius:99px; background:var(--inv-primary); }
+    .tl-dashed .inv-sched-wrap { border-left: 2px dashed var(--inv-primary); }
+    .tl-dashed .inv-sched-item::before { content:''; position:absolute; left:-5px; top:15px; width:8px; height:8px; border-radius:99px; background:var(--inv-accent); border:2px solid var(--inv-primary); }
+    .tl-pearl .inv-sched-wrap::before { content:''; position:absolute; left:6px; top:0; bottom:0; width:6px; background: radial-gradient(circle, #fff 35%, #d6cfc5 72%, transparent 74%) 0 0 / 6px 10px repeat-y; }
+    .tl-double .inv-sched-wrap { border-left: 5px double var(--inv-primary); }
+    .tl-double .inv-sched-item::before { content:''; position:absolute; left:-7px; top:15px; width:9px; height:9px; border-radius:2px; transform:rotate(45deg); background:var(--inv-primary); }
+    .tl-hearts .inv-sched-wrap { border-left: 1.5px solid var(--inv-accent); }
+    .tl-hearts .inv-sched-item::before { content:'♥'; position:absolute; left:-7px; top:9px; color:var(--inv-primary); font-size:14px; }
+    .tl-diamonds .inv-sched-wrap { border-left: 1.5px solid var(--inv-primary); }
+    .tl-diamonds .inv-sched-item::before { content:'◆'; position:absolute; left:-6px; top:11px; color:var(--inv-primary); font-size:11px; }
+    .tl-rings .inv-sched-wrap { border-left: 1.5px solid var(--inv-primary); }
+    .tl-rings .inv-sched-item::before { content:''; position:absolute; left:-7px; top:14px; width:12px; height:12px; border-radius:99px; border:2.5px solid var(--inv-primary); background:var(--inv-bg); }
+    .tl-wave .inv-sched-wave-svg { position:absolute; left:0; top:0; width:28px; height:100%; pointer-events:auto; }
+    .tl-wave .inv-sched-item { padding-left: 42px; }
+    .tl-wave .inv-sched-item::before { content:''; position:absolute; left:10px; top:15px; width:8px; height:8px; border-radius:99px; background:var(--inv-primary); box-shadow:0 0 0 3px var(--inv-bg); }
+    .tl-numbers .inv-sched-wrap { counter-reset: stp; }
+    .tl-numbers .inv-sched-item { counter-increment: stp; padding-left: 40px; }
+    .tl-numbers .inv-sched-item::before { content: counter(stp); position:absolute; left:0; top:11px; width:24px; height:24px; border-radius:99px; background:var(--inv-primary); color:#fff; font-family:'Inter',sans-serif; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+    .tl-cards .inv-sched-item { padding: 10px 14px; margin-bottom: 8px; background: var(--inv-surface); border-radius: 12px; border: var(--inv-border); display:flex; justify-content:space-between; align-items:center; color: var(--inv-text); }
+
+    /* Buttons & Boxes */
+    .inv-btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 22px; border-radius: 99px; border: none; font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; text-decoration: none; cursor: pointer; margin-top: 14px; }
+    .inv-btn-primary { background: var(--inv-primary); color: #fff; }
+    .inv-swatches { display: flex; justify-content: center; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+    .inv-swatch { width: 44px; height: 44px; border-radius: 99px; border: 2px solid rgba(0,0,0,0.08); }
+    .inv-box { background: var(--inv-surface); border: var(--inv-border); border-radius: 16px; padding: 18px; max-width: 420px; margin: 10px auto 0; color: var(--inv-text); }
+    .inv-iban { font-family: monospace; font-size: 14px; font-weight: 700; background: #fff; padding: 10px; border-radius: 8px; border: 1px solid rgba(0,0,0,0.1); margin: 10px 0 4px; color: var(--inv-text); }
+    .inv-gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 14px; }
+    .inv-gallery img { width: 100%; height: 145px; object-fit: cover; border-radius: 12px; border: var(--inv-border); }
+
+    /* RSVP Form — Külalise ankeet (Üksi / Perega) */
+    .inv-rsvp-form { max-width: 420px; margin: 14px auto 0; text-align: left; font-family: 'Inter', sans-serif; font-size: 13px; color: var(--inv-text); }
+    .rsvp-mode-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .rsvp-mode-btn { padding: 10px 12px; border-radius: 99px; border: 1px solid rgba(0, 0, 0, 0.14); background: #fff; color: var(--inv-text); font-size: 12.5px; font-weight: 500; cursor: pointer; transition: all 0.18s; }
+    .rsvp-mode-btn.active { background: var(--inv-primary); border-color: var(--inv-primary); color: #fff; font-weight: 600; }
+    .inv-rsvp-form input, .inv-rsvp-form select { width: 100%; padding: 10px 14px; border: 1px solid rgba(0, 0, 0, 0.14); border-radius: 10px; background: #fff; color: var(--inv-text); font-size: 13px; margin-bottom: 10px; outline: none; }
+    .inv-rsvp-form input:focus, .inv-rsvp-form select:focus { border-color: var(--inv-primary); }
+    .rsvp-fam-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: center; margin-bottom: 8px; }
+    .rsvp-fam-row input { margin-bottom: 0; }
+    .rsvp-del-row { width: 30px; height: 30px; border: none; border-radius: 99px; background: #fee4e2; color: #b42318; font-size: 12px; cursor: pointer; flex-shrink: 0; }
+    .rsvp-add-btn { width: 100%; padding: 10px; border: 1px solid rgba(0, 0, 0, 0.14); border-radius: 10px; background: #fff; color: var(--inv-text); font-size: 12.5px; font-weight: 500; cursor: pointer; margin: 4px 0 10px; }
+    .rsvp-add-btn:hover { background: #f5f2ec; }
+    .rsvp-submit-btn { width: 100%; padding: 12px; border: none; border-radius: 99px; background: var(--inv-primary); color: #fff; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; cursor: pointer; margin-top: 4px; }
+    .bstyle-wave .inv-rsvp-form, .bstyle-solid .inv-rsvp-form { background: rgba(255, 255, 255, 0.96); padding: 18px; border-radius: 16px; }
+
+    /* Stickers — layered above OR behind content */
+    .sticker-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    #stickerLayerFront { z-index: 25; }
+    #stickerLayerBack { z-index: 1; }
+    .placed-sticker { position: absolute; pointer-events: auto; cursor: move; touch-action: none; user-select: none; transform-origin: center; }
+    .placed-sticker.selected { outline: 2px dashed var(--ui-primary); outline-offset: 3px; border-radius: 6px; }
+    .placed-sticker img { display: block; width: 100%; height: auto; pointer-events: none; }
+    .inv-spacer.edit-mode { border-top: 1px dashed #c89d54; border-bottom: 1px dashed #c89d54; background: rgba(245,222,179,0.16); position: relative; }
+    .inv-spacer-badge { position: absolute; right: 8px; top: 4px; font-size: 9px; font-weight: 600; color: #8c6a2d; text-transform: uppercase; }
+
+    /* PRIVATE CLIENT RSVP DASHBOARD */
+    .dashboard-wrap { width: 100%; max-width: 980px; background: #fff; border-radius: 20px; border: 1px solid var(--ui-border); box-shadow: 0 18px 50px rgba(0,0,0,0.08); padding: 26px; }
+    .dash-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 18px 0 22px; }
+    .stat-card { background: #faf8f5; border: 1px solid var(--ui-border); border-radius: 14px; padding: 14px 16px; }
+    .stat-val { font-size: 28px; font-weight: 700; color: var(--ui-primary); line-height: 1.1; }
+    .stat-lbl { font-size: 11px; color: var(--ui-muted); margin-top: 4px; font-weight: 500; }
+    .dash-controls { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; justify-content: space-between; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--ui-border); border-radius: 12px; }
+    table.rsvp-table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
+    .rsvp-table th { background: #f6f3ee; padding: 11px 12px; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ui-muted); border-bottom: 1px solid var(--ui-border); white-space: nowrap; }
+    .rsvp-table td { padding: 11px 12px; border-bottom: 1px solid #f0ece5; vertical-align: top; }
+    .pill-yes { display: inline-block; background: #dcfae6; color: #067647; padding: 3px 9px; border-radius: 99px; font-weight: 600; font-size: 11px; }
+    .pill-no { display: inline-block; background: #fee4e2; color: #b42318; padding: 3px 9px; border-radius: 99px; font-weight: 600; font-size: 11px; }
+    .pin-box { max-width: 360px; margin: 60px auto; background: #fff; padding: 28px; border-radius: 20px; border: 1px solid var(--ui-border); text-align: center; box-shadow: 0 18px 40px rgba(0,0,0,0.08); }
+
+    #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(14px); background: #1f2428; color: #fff; font-size: 12px; font-weight: 600; padding: 10px 20px; border-radius: 99px; box-shadow: 0 10px 28px rgba(0,0,0,0.22); opacity: 0; pointer-events: none; transition: all 0.25s; z-index: 9999; }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 860px) {
+      .studio-app { flex-direction: column; height: auto; min-height: 100vh; overflow: visible; }
+      .sidebar { width: 100%; height: auto; max-height: 58vh; border-right: none; border-bottom: 1px solid var(--ui-border); }
+      .dash-stats { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* CLOUD CLIENTS MODAL / PANEL */
+    .cloud-badge { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 99px; background: #dcfae6; color: #067647; display: inline-flex; align-items: center; gap: 4px; }
+    .cloud-badge.offline { background: #fee4e2; color: #b42318; }
+    .clients-modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 9000; display: none; align-items: center; justify-content: center; padding: 16px; }
+    .clients-modal-backdrop.open { display: flex; }
+    .clients-modal { background: #fff; width: 100%; max-width: 900px; max-height: 88vh; border-radius: 20px; border: 1px solid var(--ui-border); box-shadow: 0 24px 70px rgba(0,0,0,0.22); display: flex; flex-direction: column; overflow: hidden; }
+    .clients-modal-head { padding: 18px 22px; background: linear-gradient(135deg, #1d2c44, #2d466d); color: #fff; display: flex; justify-content: space-between; align-items: center; }
+    .clients-modal-head h2 { margin: 0; font-size: 17px; }
+    .clients-modal-body { padding: 20px 22px; overflow-y: auto; flex: 1; background: #faf8f5; }
+    .client-card { background: #fff; border: 1px solid var(--ui-border); border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .client-card.active { border-color: var(--ui-primary); box-shadow: 0 0 0 2px rgba(36,75,138,0.14); }
+    .client-card-info { flex: 1; min-width: 220px; }
+    .client-card-title { font-size: 14px; font-weight: 700; color: var(--ui-text); margin-bottom: 3px; }
+    .client-card-meta { font-size: 11px; color: var(--ui-muted); }
+    .client-card-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="studio-app">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div>
+          <h1>Online-Kutsete Stuudio</h1>
+          <p>Pulmakutsete ehitaja &amp; RSVP haldur</p>
+        </div>
+        <span class="badge-studio">PRO</span>
+      </div>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="styles">1. Stiilid</button>
+        <button class="tab-btn" data-tab="blocks">2. Plokid</button>
+        <button class="tab-btn" data-tab="texts">3. Tekstid</button>
+        <button class="tab-btn" data-tab="stickers">4. Stikkerid</button>
+        <button class="tab-btn" data-tab="share">5. Jagamine</button>
+      </nav>
+
+      <div class="sidebar-body">
+        <!-- TAB 1: STIILID -->
+        <div class="tab-panel active" id="tab-styles">
+          <div class="card">
+            <h2 class="card-title">10 Valmis Pinteresti stiili</h2>
+            <div class="style-grid" id="stylePresetsGrid"></div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Kaane serv &amp; päevakava joon</h2>
+            <div class="field">
+              <label>Kaane foto alumine serv (10 varianti)</label>
+              <select id="selHeroEdge">
+                <option value="fade">1. Pehme üleminek (Fade gradient)</option>
+                <option value="wave">2. Ilus laine (Wave)</option>
+                <option value="straight">3. Sirge</option>
+                <option value="arch">4. Kaar (Arch)</option>
+                <option value="torn">5. Rebitud paber</option>
+                <option value="diagonal">6. Diagonaal</option>
+                <option value="vcut">7. V-lõige</option>
+                <option value="oval">8. Ümar ovaal</option>
+                <option value="double">9. Topeltjoon</option>
+                <option value="soft">10. Ümar kaart (Margin)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Päevakava joon / stiil (10 varianti)</label>
+              <select id="selTimeline">
+                <option value="wave">1. Ilus laine (Wave SVG)</option>
+                <option value="line">2. Sirge joon + punktid</option>
+                <option value="dashed">3. Katkendlik joon</option>
+                <option value="pearl">4. Pärlikett (Pearl)</option>
+                <option value="double">5. Topeltjoon + romb</option>
+                <option value="hearts">6. Südamed</option>
+                <option value="diamonds">7. Teemandid</option>
+                <option value="rings">8. Rõngad</option>
+                <option value="numbers">9. Numbrid ringides</option>
+                <option value="cards">10. Puhas kaart</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Kohanda värve</h2>
+            <div class="row-3">
+              <label class="color-box"><input type="color" id="pickPrimary"><span>Põhi</span></label>
+              <label class="color-box"><input type="color" id="pickAccent"><span>Aktsent</span></label>
+              <label class="color-box"><input type="color" id="pickBg"><span>Taust</span></label>
+            </div>
+            <div style="margin-top:12px;">
+              <button class="btn btn-secondary btn-block btn-sm" id="saveCustomStyleBtn">+ Salvesta oma stiil</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: PLOKID -->
+        <div class="tab-panel" id="tab-blocks">
+          <div class="card">
+            <h2 class="card-title">Vali plokid, järjekord &amp; iga ploki raam</h2>
+            <p style="font-size:11px; color:var(--ui-muted); margin:0 0 10px;">
+              Linnukesed lülitavad ploki sisse/välja, nooltega muudad järjekorda, rippmenüüst valid just selle ploki raami või laine.
+            </p>
+            <div id="blocksListContainer"></div>
+          </div>
+        </div>
+
+        <!-- TAB 3: TEKSTID -->
+        <div class="tab-panel" id="tab-texts">
+          <div class="card">
+            <h2 class="card-title">Paar, kuupäev &amp; muusika</h2>
+            <div class="row-2">
+              <div class="field"><label>Nimi 1</label><input type="text" id="inp_name1"></div>
+              <div class="field"><label>Nimi 2</label><input type="text" id="inp_name2"></div>
+            </div>
+            <div class="field">
+              <label>Nimede paigutus kaanel</label>
+              <select id="inp_namesLayout">
+                <option value="auto">Ühel real (automaatne, ei poolita nime)</option>
+                <option value="stack">Kolmel real (Nimi 1 / &amp; / Nimi 2)</option>
+              </select>
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label>Nimede suurus: <span id="namesSizeVal">56</span>px</label>
+                <input type="range" id="inp_namesSize" min="28" max="84" value="56" style="width:100%;">
+              </div>
+              <div class="field">
+                <label>Elementide asukohad</label>
+                <button type="button" class="btn btn-outline btn-sm btn-block" id="resetHeroPosBtn">Lähtesta asukohad</button>
+              </div>
+            </div>
+            <p style="font-size:10.5px; color:var(--ui-muted); margin:0 0 10px;">Vihje: kliki ja lohista ükskõik millist elementi otse eelvaates — alla paremale ilmub ka täpne X/Y/mastaap/pööramine paneel!</p>
+            <div class="field"><label>Pulma kuupäev</label><input type="date" id="inp_date"></div>
+            <div class="field"><label>Kaane taustapilt (URL)</label><input type="url" id="inp_heroImg"></div>
+            <div class="field"><label>Spotify link või MP3 URL (muusikapleier)</label><input type="url" id="inp_musicUrl" placeholder="https://open.spotify.com/track/... või .mp3"></div>
+            <div class="field"><label>Tervitustekst</label><textarea rows="3" id="inp_welcomeText"></textarea></div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Peopaik, transport &amp; majutus</h2>
+            <div class="field"><label>Peopaiga nimi</label><input type="text" id="inp_venueName"></div>
+            <div class="field"><label>Aadress</label><input type="text" id="inp_venueAddress"></div>
+            <div class="field"><label>Google Maps link</label><input type="url" id="inp_mapUrl"></div>
+            <div class="field"><label>Kuidas kohale jõuda / Transport</label><textarea rows="2" id="inp_transportText"></textarea></div>
+            <div class="field"><label>Majutus / Hotellid (iga hotell uuele reale)</label><textarea rows="3" id="inp_hotelsText"></textarea></div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">
+              Päevakava
+              <button class="btn btn-secondary btn-sm" id="addScheduleBtn" type="button">+ Lisa rida</button>
+            </h2>
+            <div id="scheduleEditorContainer"></div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Dresscode &amp; värvipalett</h2>
+            <div class="field"><label>Dresscode tekst</label><textarea rows="2" id="inp_dresscodeText"></textarea></div>
+            <div class="row-4">
+              <label class="color-box"><input type="color" id="inp_dc0"></label>
+              <label class="color-box"><input type="color" id="inp_dc1"></label>
+              <label class="color-box"><input type="color" id="inp_dc2"></label>
+              <label class="color-box"><input type="color" id="inp_dc3"></label>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Detailid, kingisoovid &amp; kontaktid</h2>
+            <div class="field"><label>NB! Lastevaba pidu tekst</label><textarea rows="2" id="inp_adultsOnlyText"></textarea></div>
+            <div class="field"><label>Kingisoovide tekst</label><textarea rows="2" id="inp_giftText"></textarea></div>
+            <div class="row-2">
+              <div class="field"><label>Saaja nimi</label><input type="text" id="inp_ibanRecipient"></div>
+              <div class="field"><label>IBAN konto</label><input type="text" id="inp_iban"></div>
+            </div>
+            <div class="row-2">
+              <div class="field"><label>Korraldaja nimi</label><input type="text" id="inp_organizerName"></div>
+              <div class="field"><label>Telefon</label><input type="text" id="inp_organizerPhone"></div>
+            </div>
+            <div class="field"><label>Korraldaja link</label><input type="url" id="inp_organizerLink"></div>
+            <div class="field"><label>Külaliste chat / Telegram link</label><input type="url" id="inp_chatLink"></div>
+          </div>
+        </div>
+
+        <!-- TAB 4: STIKKERID -->
+        <div class="tab-panel" id="tab-stickers">
+          <div class="card">
+            <h2 class="card-title">PNG Stikkerite riiul</h2>
+            <label class="btn btn-primary btn-block" style="cursor:pointer;">
+              + Lae PNG stikker arvutist
+              <input type="file" id="uploadStickerInput" accept="image/png,image/webp,image/svg+xml,image/jpeg" hidden>
+            </label>
+            <div class="sticker-grid" id="stickerLibraryGrid"></div>
+          </div>
+
+          <div class="card" id="selectedStickerCard" style="display:none;">
+            <h2 class="card-title">
+              Valitud stikker
+              <button class="btn btn-danger btn-sm" id="deleteSelectedStickerBtn" type="button">Kustuta</button>
+            </h2>
+            <div class="row-2" style="margin-bottom:8px;">
+              <div class="field" style="margin:0;">
+                <label>Suurus (px)</label>
+                <input type="number" id="stSizeNum" min="16" max="900" value="120">
+              </div>
+              <div class="field" style="margin:0;">
+                <label>Pööramine (°)</label>
+                <input type="number" id="stRotNum" min="-360" max="360" value="0">
+              </div>
+            </div>
+            <div class="field">
+              <label>Suurus (liugur): <span id="stSizeVal">120</span>px</label>
+              <input type="range" id="stSizeRange" min="16" max="600" value="120" style="width:100%;">
+            </div>
+            <div class="field">
+              <label>Pööramine (liugur): <span id="stRotVal">0</span>°</label>
+              <input type="range" id="stRotRange" min="-180" max="180" value="0" style="width:100%;">
+            </div>
+            <div class="field">
+              <label>Läbipaistvus: <span id="stOpacityVal">100</span>%</label>
+              <input type="range" id="stOpacityRange" min="10" max="100" value="100" style="width:100%;">
+            </div>
+            <div class="field">
+              <label>Kiht (Layer)</label>
+              <select id="stLayerSelect">
+                <option value="front">Teksti peal (Ees)</option>
+                <option value="back">Teksti taga (Taustal)</option>
+              </select>
+            </div>
+            <div class="row-2">
+              <button type="button" class="btn btn-secondary btn-sm" id="stBringForwardBtn">↑ Ettepoole</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="stSendBackwardBtn">↓ Tahapoole</button>
+            </div>
+            <div class="row-2" style="margin-top:6px;">
+              <button type="button" class="btn btn-outline btn-sm" id="stDuplicateBtn">⧉ Dubleeri</button>
+              <button type="button" class="btn btn-outline btn-sm" id="stFlipBtn">⇄ Peegelda</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Kihid (Stikkerite järjekord)</h2>
+            <p style="font-size:10.5px; color:var(--ui-muted); margin:0 0 8px;">Ülemised stikkerid on eespool, alumised tagapool.</p>
+            <div id="stickerLayersList"></div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Tühi ruum (Spacer)</h2>
+            <button class="btn btn-outline btn-block" id="addSpacerBtn" type="button">+ Lisa tühi ruum (Spacer)</button>
+            <div id="spacersEditorContainer" style="margin-top:10px;"></div>
+          </div>
+        </div>
+
+        <!-- TAB 5: JAGAMINE & MALLID -->
+        <div class="tab-panel" id="tab-share">
+          <div class="card">
+            <h2 class="card-title">Valmis mallid (Stikkerid + paigutus)</h2>
+            <p style="font-size:11px; color:var(--ui-muted); margin:0 0 10px;">
+              Salvesta praegune kujundus koos kõigi stikkerite, kihtide ja täpsete asukohtadega korduvkasutatavaks malliks.
+            </p>
+            <div style="display:flex; gap:6px; margin-bottom:10px;">
+              <input type="text" id="inp_templateName" placeholder="Malli nimi (nt. Minu valmis kutse)" style="flex:1; padding:8px 10px; border:1px solid #d4cdc2; border-radius:8px; font-size:12px;">
+              <button class="btn btn-primary btn-sm" id="saveTemplateBtn" type="button">Salvesta</button>
+            </div>
+            <div id="templatesListContainer"></div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Salvesta projekt failina (Eraldi äpp)</h2>
+            <p style="font-size:11px; color:var(--ui-muted); margin:0 0 10px;">
+              Lae alla <strong>valmis stuudiofail</strong>, kus sinu praegune kutse, kõik stikkerid, mallid ja asukohad on juba sees — ava see topeltklõpsuga suvalisel ajal nagu eraldi programm!
+            </p>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <button class="btn btn-primary btn-block" id="downloadStandaloneStudioBtn" type="button">★ Lae alla iseseisev stuudio-fail (.html)</button>
+              <div class="row-2">
+                <button class="btn btn-secondary btn-sm" id="exportProjectJsonBtn" type="button">Ekspordi .json</button>
+                <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+                  Impordi .json
+                  <input type="file" id="importProjectJsonInput" accept="application/json,.json" hidden>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Privaatne kliendivaade &amp; Google Sheets</h2>
+            <div class="field"><label>Kliendi privaatse dashboardi PIN-kood</label><input type="text" id="inp_adminPin" placeholder="nt. 2027"></div>
+            <div class="field"><label>Google Sheets Webhook URL</label><input type="url" id="inp_sheetsWebhook" placeholder="https://script.google.com/macros/s/.../exec"></div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Jaga või ekspordi kutse külalistele</h2>
+            <div class="field" style="margin-bottom:10px;">
+              <label>Aktiivne pilve-link (slug)</label>
+              <input type="text" id="inp_cloudSlug" placeholder="nt. jolika-jan-erik" value="">
+            </div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <button class="btn btn-primary btn-block" id="copyGuestLinkBtn" type="button">1. Kopeeri KÜLALISE pilvelink (?invite=...)</button>
+              <button class="btn btn-secondary btn-block" id="copyClientLinkBtn" type="button">2. Kopeeri KLIENDI privaatne RSVP link (?client=...)</button>
+              <button class="btn btn-outline btn-block" id="downloadCleanHtmlBtn" type="button">3. Lae alla puhas HTML-kutse</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="toolbar" id="mainToolbar">
+        <div class="toolbar-group">
+          <div class="view-pill">
+            <button id="btnViewMobile" class="active" type="button">Mobiil (390px)</button>
+            <button id="btnViewDesktop" type="button">Arvuti (720px)</button>
+          </div>
+        </div>
+        <div class="toolbar-group">
+          <span class="cloud-badge" id="cloudStatusBadge">● Pilv: Ühendan...</span>
+          <button class="btn btn-primary btn-sm" id="openClientsBtn" type="button">Kõik kliendid</button>
+          <button class="btn btn-secondary btn-sm" id="saveToCloudBtn" type="button">☁ Salvesta pilve</button>
+          <button class="btn btn-outline btn-sm" id="toggleDashboardBtn" type="button">RSVP Dashboard</button>
+          <button class="btn btn-outline btn-sm" id="quickSaveTemplateBtn" type="button">★ Mallina</button>
+          <button class="btn btn-danger btn-sm" id="resetDemoBtn" type="button">Lähtesta</button>
+        </div>
+      </header>
+
+      <div class="preview-scroll" id="previewScroll">
+        <div class="preview-frame" id="previewFrame">
+          <div class="sticker-layer" id="stickerLayerBack"></div>
+          <div id="invitationContent"></div>
+          <div class="sticker-layer" id="stickerLayerFront"></div>
+        </div>
+        <div id="dashboardContainer" style="display:none; width:100%; justify-content:center;"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Мини-инспектор выбранной детали -->
+  <div class="detail-inspector" id="detailInspector">
+    <div class="detail-inspector-head">
+      <span id="diTitle">Detail</span>
+      <button type="button" id="diClose" style="border:none;background:none;font-size:14px;cursor:pointer;">✕</button>
+    </div>
+    <label>Сдвиг X <span id="diXVal">0px</span></label>
+    <input type="range" id="diX" min="-180" max="180" value="0">
+    <label>Сдвиг Y <span id="diYVal">0px</span></label>
+    <input type="range" id="diY" min="-180" max="180" value="0">
+    <label>Масштаб <span id="diScaleVal">100%</span></label>
+    <input type="range" id="diScale" min="50" max="200" value="100">
+    <label>Поворот <span id="diRotVal">0°</span></label>
+    <input type="range" id="diRot" min="-180" max="180" value="0">
+    <button type="button" class="btn btn-outline btn-sm btn-block" id="diReset" style="margin-top:8px;">Сбросить эту деталь</button>
+  </div>
+
+
+  <!-- Kõik kliendid / Pilve haldur Modal -->
+  <div class="clients-modal-backdrop" id="clientsModalBackdrop">
+    <div class="clients-modal">
+      <div class="clients-modal-head">
+        <div>
+          <h2>Kõik kliendid &amp; pulmakutsed (Supabase)</h2>
+          <div style="font-size:11px; opacity:0.8; margin-top:2px;">Loo uus kutse, ava redigeerimiseks, jaga külalistele või vaata RSVP nimekirja</div>
+        </div>
+        <button type="button" id="closeClientsModalBtn" style="border:none;background:rgba(255,255,255,0.2);color:#fff;width:30px;height:30px;border-radius:99px;cursor:pointer;font-size:14px;">✕</button>
+      </div>
+      <div class="clients-modal-body">
+        <div style="background:#fff; border:1px solid var(--ui-border); border-radius:14px; padding:14px; margin-bottom:16px;">
+          <div style="font-size:11px; font-weight:700; text-transform:uppercase; color:var(--ui-primary); margin-bottom:8px;">+ Lisa uus klient / pulmakutse</div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr 110px auto; gap:8px; align-items:center;">
+            <input type="text" id="newClientTitle" placeholder="Nimi (nt. Anna & Mark)" style="padding:8px 10px; border:1px solid #d4cdc2; border-radius:8px; font-size:12px;">
+            <input type="text" id="newClientSlug" placeholder="Link (nt. anna-mark)" style="padding:8px 10px; border:1px solid #d4cdc2; border-radius:8px; font-size:12px;">
+            <input type="text" id="newClientPin" placeholder="PIN (nt. 2028)" value="2028" style="padding:8px 10px; border:1px solid #d4cdc2; border-radius:8px; font-size:12px;">
+            <button type="button" class="btn btn-primary btn-sm" id="createNewClientBtn">Loo &amp; salvesta</button>
+          </div>
+          <div style="font-size:10.5px; color:var(--ui-muted); margin-top:6px;">Vihje: uus kutse luuakse praegu avatud kujunduse ja stiili põhjal.</div>
+        </div>
+        <div id="clientsListContainer">Laen kliente...</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast">Teavitus</div>
+
+  <script id="embeddedStateScript" type="application/json">null</script>
+  <script>
+    const STORAGE_KEY_CONFIG = 'kutse_studio_config_v5';
+    const STORAGE_KEY_CUSTOM_STYLES = 'kutse_studio_custom_styles_v5';
+    const STORAGE_KEY_STICKERS = 'kutse_studio_stickers_v5';
+    const STORAGE_KEY_RSVPS = 'kutse_studio_rsvps_v5';
+    const STORAGE_KEY_TEMPLATES = 'kutse_studio_templates_v5';
+
+    // ==================== SUPABASE CLOUD CONFIG ====================
+    const SUPABASE_URL = 'https://ecwoyompojpjpxogchtl.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_eO3p956MVkd4Iez_XN_1Ug_sHRxjnu2';
+    let sb = null;
+    try {
+      if (window.supabase && window.supabase.createClient) {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+      }
+    } catch (e) { console.error('Supabase init error:', e); }
+
+    let currentInvitationId = null;
+    let currentInvitationSlug = '';
+    let cloudInvitations = [];
+
+    function setCloudStatus(text, ok = true) {
+      const b = document.getElementById('cloudStatusBadge');
+      if (!b) return;
+      b.textContent = text;
+      b.classList.toggle('offline', !ok);
+    }
+
+    function slugify(str) {
+      return String(str || '').toLowerCase()
+        .replace(/ä/g,'a').replace(/ö/g,'o').replace(/ü/g,'u').replace(/õ/g,'o')
+        .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || ('kutse-' + Date.now());
+    }
+
+    async function loadCloudClients() {
+      if (!sb) { setCloudStatus('● Pilv: Ühendamata', false); return []; }
+      try {
+        const { data, error } = await sb
+          .from('invitations')
+          .select('id, slug, title, admin_pin, config, created_at')
+          .order('created_at', { ascending: false });
+        if (error) throw error;
+        cloudInvitations = data || [];
+        setCloudStatus('● Pilv: Ühendatud (' + cloudInvitations.length + ')', true);
+        return cloudInvitations;
+      } catch (err) {
+        console.error('loadCloudClients:', err);
+        setCloudStatus('● Pilv: Viga', false);
+        return [];
+      }
+    }
+
+    async function loadRsvpsFromCloud(invitationId) {
+      if (!sb || !invitationId) return;
+      try {
+        const { data, error } = await sb
+          .from('rsvps')
+          .select('*')
+          .eq('invitation_id', invitationId)
+          .order('created_at', { ascending: false });
+        if (error) throw error;
+        rsvps = (data || []).map(row => ({
+          id: row.id,
+          familyName: row.family_name,
+          date: (row.created_at || '').slice(0, 10),
+          guests: Array.isArray(row.guests) ? row.guests : [],
+          note: row.note || ''
+        }));
+      } catch (err) {
+        console.error('loadRsvpsFromCloud:', err);
+      }
+    }
+
+    async function saveInvitationToCloud(customTitle, customSlug, customPin) {
+      if (!sb) { showToast('Supabase pole ühendatud!'); return null; }
+      const slugInput = document.getElementById('inp_cloudSlug');
+      const slug = slugify(customSlug || (slugInput && slugInput.value) || currentInvitationSlug || `${config.name1}-${config.name2}`);
+      const title = (customTitle || `${config.name1} & ${config.name2}`).trim();
+      const admin_pin = String(customPin || config.adminPin || '2028').trim();
+      try {
+        const payload = { slug, title, admin_pin, config };
+        let res;
+        if (currentInvitationId && !customSlug) {
+          res = await sb.from('invitations').update(payload).eq('id', currentInvitationId).select().single();
+        } else {
+          res = await sb.from('invitations').upsert(payload, { onConflict: 'slug' }).select().single();
+        }
+        if (res.error) throw res.error;
+        currentInvitationId = res.data.id;
+        currentInvitationSlug = res.data.slug;
+        if (slugInput) slugInput.value = currentInvitationSlug;
+        await loadCloudClients();
+        showToast('Salvestatud pilve: ' + currentInvitationSlug);
+        return res.data;
+      } catch (err) {
+        console.error('saveInvitationToCloud:', err);
+        showToast('Viga salvestamisel: ' + (err.message || err));
+        return null;
+      }
+    }
+
+    async function openCloudInvitationBySlug(slug, isClientMode = false) {
+      if (!sb || !slug) return false;
+      try {
+        const { data, error } = await sb
+          .from('invitations')
+          .select('*')
+          .eq('slug', slug)
+          .single();
+        if (error || !data) {
+          showToast('Kutset ei leitud: ' + slug);
+          return false;
+        }
+        currentInvitationId = data.id;
+        currentInvitationSlug = data.slug;
+        config = Object.assign(getDefaultConfig(), data.config || {});
+        config.adminPin = data.admin_pin || config.adminPin || '2028';
+        const slugInput = document.getElementById('inp_cloudSlug');
+        if (slugInput) slugInput.value = currentInvitationSlug;
+        await loadRsvpsFromCloud(currentInvitationId);
+        applyThemeVariables();
+        if (mode === 'builder') {
+          renderStylePresets(); syncColorPickers(); renderBlocksTab(); syncTextInputs();
+          renderStickerLayers(); renderSpacersEditor(); updateSelectedStickerPanel();
+        }
+        updateMainViewVisibility();
+        return true;
+      } catch (err) {
+        console.error('openCloudInvitationBySlug:', err);
+        return false;
+      }
+    }
+
+    async function renderClientsModal() {
+      const box = document.getElementById('clientsListContainer');
+      if (!box) return;
+      box.innerHTML = '<div style="text-align:center; padding:18px; color:var(--ui-muted);">Laen Supabase andmebaasist...</div>';
+      const list = await loadCloudClients();
+      if (!list.length) {
+        box.innerHTML = '<div style="text-align:center; padding:24px; color:var(--ui-muted);">Pilves pole veel ühtegi kutset. Lisa esimene klient ülalolevast vormist!</div>';
+        return;
+      }
+      const baseUrl = window.location.href.split('?')[0].split('#')[0];
+      box.innerHTML = list.map(item => `
+        <div class="client-card ${item.id === currentInvitationId ? 'active' : ''}">
+          <div class="client-card-info">
+            <div class="client-card-title">${esc(item.title)}</div>
+            <div class="client-card-meta">Link: <strong>${esc(item.slug)}</strong> • PIN: <strong>${esc(item.admin_pin)}</strong> • Loodud: ${(item.created_at || '').slice(0, 10)}</div>
+          </div>
+          <div class="client-card-actions">
+            <button type="button" class="btn btn-primary btn-sm" data-c-open="${esc(item.slug)}">Ava redaktoris</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-c-rsvp="${esc(item.slug)}">RSVP nimekiri</button>
+            <button type="button" class="btn btn-outline btn-sm" data-c-guestlink="${baseUrl}?invite=${encodeURIComponent(item.slug)}">Külalise link</button>
+            <button type="button" class="btn btn-outline btn-sm" data-c-clientlink="${baseUrl}?client=${encodeURIComponent(item.slug)}">Kliendi link</button>
+            <button type="button" class="btn btn-danger btn-sm" data-c-del="${item.id}" data-c-name="${esc(item.title)}">✕</button>
+          </div>
+        </div>`).join('');
+
+      box.querySelectorAll('[data-c-open]').forEach(btn => btn.addEventListener('click', async () => {
+        showDashboard = false;
+        await openCloudInvitationBySlug(btn.dataset.cOpen);
+        document.getElementById('clientsModalBackdrop').classList.remove('open');
+        showToast('Avatud: ' + btn.dataset.cOpen);
+      }));
+      box.querySelectorAll('[data-c-rsvp]').forEach(btn => btn.addEventListener('click', async () => {
+        await openCloudInvitationBySlug(btn.dataset.cRsvp);
+        showDashboard = true;
+        updateMainViewVisibility();
+        document.getElementById('clientsModalBackdrop').classList.remove('open');
+      }));
+      box.querySelectorAll('[data-c-guestlink]').forEach(btn => btn.addEventListener('click', () => copyText(btn.dataset.cGuestlink, 'Külalise link kopeeritud!')));
+      box.querySelectorAll('[data-c-clientlink]').forEach(btn => btn.addEventListener('click', () => copyText(btn.dataset.cClientlink, 'Kliendi link kopeeritud!')));
+      box.querySelectorAll('[data-c-del]').forEach(btn => btn.addEventListener('click', async () => {
+        if (!confirm('Kustutada kutse "' + btn.dataset.cName + '" ja kõik selle RSVP vastused?')) return;
+        const { error } = await sb.from('invitations').delete().eq('id', btn.dataset.cDel);
+        if (error) { showToast('Viga kustutamisel!'); return; }
+        if (currentInvitationId === btn.dataset.cDel) { currentInvitationId = null; currentInvitationSlug = ''; }
+        renderClientsModal();
+        showToast('Kutse kustutatud!');
+      }));
+    }
+
+
+    const ET_MONTHS = ['Jaanuar', 'Veebruar', 'Märts', 'Aprill', 'Mai', 'Juuni', 'Juuli', 'August', 'September', 'Oktoober', 'November', 'Detsember'];
+
+    const PRESET_STYLES = [
+      { id: 'blue-botanical', name: '1. Sinine Botaanika', primary: '#244B8A', accent: '#8AB4E8', bg: '#FFFFFF', surface: '#f2f6fc', text: '#1d2630', fontDisplay: "'Great Vibes', cursive", fontBody: "'Cormorant Garamond', serif" },
+      { id: 'pearl-sea', name: '2. Pärlmutter & Meri', primary: '#5B88B8', accent: '#DCE8F5', bg: '#F8F9FA', surface: '#edf3f9', text: '#24303c', fontDisplay: "'Alex Brush', cursive", fontBody: "'Playfair Display', serif" },
+      { id: 'burgundy-chic', name: '3. Burgundia & Šikk', primary: '#5E0B15', accent: '#D9C3B0', bg: '#F7F3EE', surface: '#efe7de', text: '#2c1e1a', fontDisplay: "'Playfair Display', serif", fontBody: "'Inter', sans-serif" },
+      { id: 'sage-garden', name: '4. Salveiroheline Aed', primary: '#5A634C', accent: '#C2C9B0', bg: '#FAF7F2', surface: '#eff2e8', text: '#2d3127', fontDisplay: "'Great Vibes', cursive", fontBody: "'Cormorant Garamond', serif" },
+      { id: 'pearl-classic', name: '5. Pärlid & Klassika', primary: '#24362C', accent: '#7D7265', bg: '#F6F4F0', surface: '#ece8e1', text: '#222422', fontDisplay: "'Cinzel', serif", fontBody: "'Cormorant Garamond', serif" },
+      { id: 'playful-retro', name: '6. Mänguline Retro', primary: '#6D0E1F', accent: '#1C1C1C', bg: '#FAF5ED', surface: '#f2e8da', text: '#1c1c1c', fontDisplay: "'Caveat', cursive", fontBody: "'Inter', sans-serif" },
+      { id: 'golden-garden', name: '7. Kuldne Aed', primary: '#989675', accent: '#E8C6C0', bg: '#FDF9F3', surface: '#f6efe4', text: '#353429', fontDisplay: "'Pinyon Script', cursive", fontBody: "'Cormorant Garamond', serif" },
+      { id: 'lace-sagegold', name: '8. Pits & Salveikuld', primary: '#8B8C68', accent: '#D9CFC1', bg: '#FAF8F3', surface: '#f2ede3', text: '#323228', fontDisplay: "'Great Vibes', cursive", fontBody: "'Playfair Display', serif" },
+      { id: 'blush-garden', name: '9. Blush Garden', primary: '#C88385', accent: '#5C1620', bg: '#F5E9E7', surface: '#eedbd8', text: '#3a2224', fontDisplay: "'Alex Brush', cursive", fontBody: "'Cormorant Garamond', serif" },
+      { id: 'lavender-angels', name: '10. Lavendel & Inglid', primary: '#8D82A8', accent: '#C3BAD4', bg: '#F7F3EA', surface: '#eee9f4', text: '#2e2a38', fontDisplay: "'Pinyon Script', cursive", fontBody: "'Cormorant Garamond', serif" }
+    ];
+
+    const BLOCK_STYLE_OPTIONS = [
+      { value: 'none', label: 'Ilma raamita (Puhas)' },
+      { value: 'wave', label: 'Laine (Värviline taust)' },
+      { value: 'solid', label: 'Värviline plokk (Sirge)' },
+      { value: 'shadow', label: 'Pehme kaart (Vari)' },
+      { value: 'thin', label: 'Peenike raam' },
+      { value: 'double', label: 'Topeltraam (Klassika)' },
+      { value: 'arch', label: 'Kaar (Arch)' },
+      { value: 'lines', label: 'Jooned üleval & all' },
+      { value: 'accent', label: 'Külgjoon (Aktsent)' },
+      { value: 'pill', label: 'Ümar kapsel (Pill)' }
+    ];
+
+    const BLOCK_DEFS = [
+      { id: 'hero', label: 'Kaas & Nimed' },
+      { id: 'music', label: 'Muusikapleier' },
+      { id: 'welcome', label: 'Tervitustekst' },
+      { id: 'countdown', label: 'Loendur' },
+      { id: 'calendar', label: 'Kalender' },
+      { id: 'schedule', label: 'Päevakava' },
+      { id: 'venue', label: 'Peopaik & Kaart' },
+      { id: 'transport', label: 'Kuidas kohale jõuda / Transport' },
+      { id: 'hotels', label: 'Majutus / Hotellid' },
+      { id: 'dresscode', label: 'Dresscode / Värvipalett' },
+      { id: 'adultsOnly', label: 'NB! Lastevaba pidu' },
+      { id: 'gifts', label: 'Kingisoovid & IBAN' },
+      { id: 'organizer', label: 'Korraldaja kontakt' },
+      { id: 'chat', label: 'Külaliste chat / Telegram' },
+      { id: 'gallery', label: 'Fotogalerii' },
+      { id: 'rsvp', label: 'Külalise ankeet (RSVP)' }
+    ];
+
+    const DEFAULT_RSVPS = [
+      { id: 'rsvp-1', familyName: 'Perekond Tamm', date: '2026-12-18', guests: [{ name: 'Mari Tamm', attending: 'Jah', meal: 'Kala', allergy: 'Laktoosivaba', drink: 'Vahuvein' }, { name: 'Peeter Tamm', attending: 'Jah', meal: 'Liha', allergy: '—', drink: 'Punane vein' }], note: 'Ootame väga pidu!' },
+      { id: 'rsvp-2', familyName: 'Kask & Lember', date: '2026-12-20', guests: [{ name: 'Laura Kask', attending: 'Jah', meal: 'Taimetoit', allergy: 'Pähklid', drink: 'Alkoholivaba' }, { name: 'Rasmus Lember', attending: 'Jah', meal: 'Liha', allergy: '—', drink: 'Valge vein' }], note: 'Kas buss väljub kesklinnast?' },
+      { id: 'rsvp-3', familyName: 'Martin Mägi', date: '2026-12-22', guests: [{ name: 'Martin Mägi', attending: 'Ei', meal: '—', allergy: '—', drink: '—' }], note: 'Kahjuks oleme sel kuupäeval reisil. Palju õnne!' }
+    ];
+
+    function getDefaultConfig() {
+      return {
+        styleId: 'blue-botanical',
+        primaryColor: '#244B8A', accentColor: '#8AB4E8', bgColor: '#FFFFFF', surfaceColor: '#f2f6fc', textColor: '#1d2630',
+        fontDisplay: "'Great Vibes', cursive", fontBody: "'Cormorant Garamond', serif",
+        heroEdge: 'fade',
+        timelineStyle: 'wave',
+        namesLayout: 'auto',
+        namesSize: 56,
+        heroOffsets: { sub: { x: 0, y: 0 }, names: { x: 0, y: 0 }, date: { x: 0, y: 0 } },
+        elOffsets: {},
+        blockOrder: BLOCK_DEFS.map(b => b.id),
+        enabledBlocks: { hero: true, music: true, welcome: true, countdown: true, calendar: true, schedule: true, venue: true, transport: true, hotels: true, dresscode: true, adultsOnly: true, gifts: true, organizer: true, chat: true, gallery: true, rsvp: true },
+        blockStyles: { venue: 'wave', rsvp: 'none', adultsOnly: 'shadow', gifts: 'lines' },
+        name1: 'Jolika', name2: 'Jan Erik', date: '2028-08-28',
+        heroImg: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1000&q=80',
+        musicUrl: '',
+        welcomeText: 'Kallid sõbrad ja lähedased! Kutsume teid jagama meiega meie elu üht kõige erilisemat päeva — meie pulma.',
+        venueName: 'Kernu Mõis', venueAddress: 'Kohatu küla, Saue vald, Harjumaa',
+        mapUrl: 'https://www.google.com/maps/search/?api=1&query=Kernu+Mois+Harjumaa',
+        transportText: 'Tallinna kesklinnast (Vene Kultuurikeskuse eest) väljub tellitud buss kell 14:00. Tagasisõit mõisast Tallinna kell 00:30 ja 02:00.',
+        hotelsText: 'Kernu Mõisa Külalistemaja (peopaigas)\nLepanina Hotell\nTallinna kesklinna hotellid (bussiühendusega)',
+        adultsOnlyText: 'Armastame väga kõiki lapsi, kuid soovime, et saaksite selle õhtu täielikult endale pühendada. Seega on meie pidu mõeldud ainult täiskasvanutele.',
+        dresscodeText: 'Oleme südamest tänulikud, kui toetate meie peo atmosfääri nendes toonides.',
+        dresscodeColors: ['#244B8A', '#8AB4E8', '#DCE8F5', '#FAF7F2'],
+        giftText: 'Kõige väärtuslikum kingitus meile on teie kohalolek. Kui soovite meid lisaks rõõmustada, oleme tänulikud panuse eest meie noore pere eelarvesse.',
+        ibanRecipient: 'Jolika Popel', iban: 'EE12 2200 2210 9876 5432',
+        organizerName: 'Kadri (Pulmakorraldaja)', organizerPhone: '+372 5555 1234',
+        organizerLink: 'https://t.me/pulmainfo', chatLink: 'https://t.me/+PulmaKylalised2028',
+        schedule: [
+          { time: '15:00', title: 'Külaliste kogunemine ja tervitusjook' },
+          { time: '15:30', title: 'Pidulik tseremoonia pargis' },
+          { time: '16:30', title: 'Õnnitlused ja ühisfotod' },
+          { time: '17:30', title: 'Pidulik õhtusöök' },
+          { time: '21:30', title: 'Pulmatort ja tantsuõhtu' }
+        ],
+        gallery: [
+          'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=600&q=80',
+          'https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=600&q=80',
+          'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=600&q=80',
+          'https://images.unsplash.com/photo-1526047932273-341f2a7631f9?auto=format&fit=crop&w=600&q=80'
+        ],
+        placedStickers: [], spacers: [], adminPin: '2028', sheetsWebhook: ''
+      };
+    }
+
+    function readEmbeddedState() {
+      try {
+        const el = document.getElementById('embeddedStateScript');
+        if (!el) return null;
+        const parsed = JSON.parse(el.textContent || 'null');
+        return parsed && typeof parsed === 'object' ? parsed : null;
+      } catch (e) { return null; }
+    }
+
+    function loadJSON(key, fallback) { try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : fallback; } catch (e) { return fallback; } }
+
+    const embeddedState = readEmbeddedState();
+    let config = loadJSON(STORAGE_KEY_CONFIG, embeddedState?.config || getDefaultConfig());
+    let customStyles = loadJSON(STORAGE_KEY_CUSTOM_STYLES, embeddedState?.customStyles || []);
+    let stickerLibrary = loadJSON(STORAGE_KEY_STICKERS, embeddedState?.stickerLibrary || []);
+    let rsvps = loadJSON(STORAGE_KEY_RSVPS, embeddedState?.rsvps || DEFAULT_RSVPS);
+    let savedTemplates = loadJSON(STORAGE_KEY_TEMPLATES, embeddedState?.savedTemplates || []);
+
+    if (!config.blockStyles) config.blockStyles = { venue: 'wave', rsvp: 'none' };
+    if (!config.heroOffsets) config.heroOffsets = { sub: { x: 0, y: 0 }, names: { x: 0, y: 0 }, date: { x: 0, y: 0 } };
+    if (!config.elOffsets) config.elOffsets = {};
+    if (!Array.isArray(config.placedStickers)) config.placedStickers = [];
+    config.placedStickers.forEach((st, i) => {
+      if (st.opacity === undefined) st.opacity = 100;
+      if (!st.layer) st.layer = 'front';
+      if (st.z === undefined) st.z = i + 1;
+      if (st.flipX === undefined) st.flipX = false;
+      if (!st.label) st.label = 'Stikker #' + (i + 1);
+    });
+
+    let mode = 'builder', showDashboard = false, adminUnlocked = false, selectedStickerId = null;
+
+    function saveAll() {
+      if (mode !== 'builder') return;
+      try {
+        localStorage.setItem(STORAGE_KEY_CONFIG, JSON.stringify(config));
+        localStorage.setItem(STORAGE_KEY_CUSTOM_STYLES, JSON.stringify(customStyles));
+        localStorage.setItem(STORAGE_KEY_STICKERS, JSON.stringify(stickerLibrary));
+        localStorage.setItem(STORAGE_KEY_RSVPS, JSON.stringify(rsvps));
+        localStorage.setItem(STORAGE_KEY_TEMPLATES, JSON.stringify(savedTemplates));
+      } catch (e) {}
+    }
+    function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2500); }
+    function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function copyText(text, msg) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); showToast(msg); } catch (e) {} document.body.removeChild(ta); }
+
+    function checkHashMode() {
+      const qs = new URLSearchParams(window.location.search);
+      if (qs.get('invite')) { mode = 'guest'; showDashboard = false; currentInvitationSlug = qs.get('invite'); return; }
+      if (qs.get('client')) { mode = 'admin'; showDashboard = true; currentInvitationSlug = qs.get('client'); return; }
+      const hash = window.location.hash.slice(1); if (!hash) return;
+      const params = new URLSearchParams(hash), dataStr = params.get('data');
+      if (dataStr) { try { config = Object.assign(getDefaultConfig(), JSON.parse(decodeURIComponent(escape(atob(dataStr))))); } catch (e) {} }
+      if (params.get('admin') === '1') { mode = 'admin'; showDashboard = true; } else if (dataStr) mode = 'guest';
+    }
+
+    function applyThemeVariables() {
+      const r = document.documentElement.style;
+      r.setProperty('--inv-primary', config.primaryColor);
+      r.setProperty('--inv-accent', config.accentColor);
+      r.setProperty('--inv-bg', config.bgColor);
+      r.setProperty('--inv-surface', config.surfaceColor || '#f5f3ef');
+      r.setProperty('--inv-text', config.textColor || '#1f2428');
+      r.setProperty('--inv-font-display', config.fontDisplay);
+      r.setProperty('--inv-font-body', config.fontBody);
+      r.setProperty('--inv-border', `1px solid ${config.primaryColor}33`);
+      const frame = document.getElementById('previewFrame');
+      const isDesk = frame.classList.contains('desktop');
+      frame.className = `preview-frame tl-${config.timelineStyle || 'wave'}` + (isDesk ? ' desktop' : '');
+    }
+
+    function renderStylePresets() {
+      const grid = document.getElementById('stylePresetsGrid');
+      const all = [...PRESET_STYLES, ...customStyles];
+      grid.innerHTML = all.map(st => `
+        <button type="button" class="style-card ${config.styleId === st.id ? 'active' : ''}" data-style-id="${st.id}">
+          <div class="style-swatches">
+            <span class="style-dot" style="background:${st.primary}"></span>
+            <span class="style-dot" style="background:${st.accent}"></span>
+            <span class="style-dot" style="background:${st.bg}"></span>
+          </div>
+          <div class="style-name">${esc(st.name)}</div>
+          <div class="style-fonts">${esc(st.fontDisplay.split(',')[0].replace(/'/g,''))}</div>
+        </button>`).join('');
+      grid.querySelectorAll('.style-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const st = all.find(x => x.id === btn.dataset.styleId); if (!st) return;
+          config.styleId = st.id; config.primaryColor = st.primary; config.accentColor = st.accent;
+          config.bgColor = st.bg; config.surfaceColor = st.surface || '#f4f2ee'; config.textColor = st.text || '#1f2428';
+          config.fontDisplay = st.fontDisplay; config.fontBody = st.fontBody;
+          syncColorPickers(); applyThemeVariables(); renderStylePresets(); renderInvitation(); saveAll();
+          showToast('Stiil rakendatud: ' + st.name);
+        });
+      });
+    }
+    function syncColorPickers() {
+      document.getElementById('pickPrimary').value = config.primaryColor;
+      document.getElementById('pickAccent').value = config.accentColor;
+      document.getElementById('pickBg').value = config.bgColor;
+    }
+
+    function renderBlocksTab() {
+      const container = document.getElementById('blocksListContainer');
+      container.innerHTML = config.blockOrder.map((id, idx) => {
+        const def = BLOCK_DEFS.find(b => b.id === id); if (!def) return '';
+        const checked = config.enabledBlocks[id] ? 'checked' : '';
+        const curStyle = config.blockStyles[id] || 'none';
+        const styleSel = id === 'hero'
+          ? `<div style="font-size:10.5px; color:var(--ui-muted);">Kaane foto serva valid vahekaardil „1. Stiilid“</div>`
+          : `<select class="block-style-select" data-block-style="${id}">${BLOCK_STYLE_OPTIONS.map(o => `<option value="${o.value}" ${curStyle === o.value ? 'selected' : ''}>${o.label}</option>`).join('')}</select>`;
+        return `<div class="block-item">
+          <div class="block-item-top">
+            <label><input type="checkbox" data-block-toggle="${id}" ${checked}><span>${esc(def.label)}</span></label>
+            <div class="block-arrows">
+              <button type="button" class="arrow-btn" data-move="up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''}>↑</button>
+              <button type="button" class="arrow-btn" data-move="down" data-idx="${idx}" ${idx === config.blockOrder.length - 1 ? 'disabled' : ''}>↓</button>
+            </div>
+          </div>
+          ${styleSel}
+        </div>`;
+      }).join('');
+
+      container.querySelectorAll('[data-block-toggle]').forEach(cb => cb.addEventListener('change', () => { config.enabledBlocks[cb.dataset.blockToggle] = cb.checked; saveAll(); renderInvitation(); }));
+      container.querySelectorAll('[data-block-style]').forEach(sel => sel.addEventListener('change', () => { config.blockStyles[sel.dataset.blockStyle] = sel.value; saveAll(); renderInvitation(); }));
+      container.querySelectorAll('[data-move]').forEach(btn => btn.addEventListener('click', () => {
+        const i = Number(btn.dataset.idx), j = btn.dataset.move === 'up' ? i - 1 : i + 1;
+        if (j < 0 || j >= config.blockOrder.length) return;
+        [config.blockOrder[i], config.blockOrder[j]] = [config.blockOrder[j], config.blockOrder[i]];
+        saveAll(); renderBlocksTab(); renderInvitation();
+      }));
+    }
+
+    function syncTextInputs() {
+      ['name1','name2','date','heroImg','musicUrl','welcomeText','venueName','venueAddress','mapUrl','transportText','hotelsText','dresscodeText','adultsOnlyText','giftText','ibanRecipient','iban','organizerName','organizerPhone','organizerLink','chatLink','adminPin','sheetsWebhook'].forEach(k => {
+        const el = document.getElementById('inp_' + k); if (el) el.value = config[k] || '';
+      });
+      [0,1,2,3].forEach(i => { const el = document.getElementById('inp_dc' + i); if (el) el.value = config.dresscodeColors[i] || '#244B8A'; });
+      const nl = document.getElementById('inp_namesLayout'); if (nl) nl.value = config.namesLayout || 'auto';
+      const ns = document.getElementById('inp_namesSize'); if (ns) { ns.value = config.namesSize || 56; document.getElementById('namesSizeVal').textContent = ns.value; }
+      renderScheduleEditor();
+    }
+
+    function renderScheduleEditor() {
+      const box = document.getElementById('scheduleEditorContainer');
+      box.innerHTML = config.schedule.map((item, i) => `
+        <div class="sched-row">
+          <input type="text" value="${esc(item.time)}" data-sc-time="${i}" placeholder="15:00" style="padding:6px; border:1px solid #d4cdc2; border-radius:7px; font-size:11px;">
+          <input type="text" value="${esc(item.title)}" data-sc-title="${i}" placeholder="Tegevus" style="padding:6px; border:1px solid #d4cdc2; border-radius:7px; font-size:11px;">
+          <button type="button" class="btn btn-danger btn-sm" data-sc-del="${i}" style="padding:5px;">✕</button>
+        </div>`).join('');
+      box.querySelectorAll('[data-sc-time]').forEach(inp => inp.addEventListener('input', () => { config.schedule[Number(inp.dataset.scTime)].time = inp.value; saveAll(); renderInvitation(); }));
+      box.querySelectorAll('[data-sc-title]').forEach(inp => inp.addEventListener('input', () => { config.schedule[Number(inp.dataset.scTitle)].title = inp.value; saveAll(); renderInvitation(); }));
+      box.querySelectorAll('[data-sc-del]').forEach(btn => btn.addEventListener('click', () => { config.schedule.splice(Number(btn.dataset.scDel), 1); saveAll(); renderScheduleEditor(); renderInvitation(); }));
+    }
+
+    /* ==================== STICKERS & LAYERS ==================== */
+    function renderStickerLibrary() {
+      const grid = document.getElementById('stickerLibraryGrid');
+      if (!stickerLibrary.length) { grid.innerHTML = `<p style="grid-column:1/-1; font-size:11px; color:var(--ui-muted); text-align:center; padding:12px 0;">Riiul on tühi.</p>`; return; }
+      grid.innerHTML = stickerLibrary.map((src, i) => `<div class="sticker-thumb" data-place-sticker="${i}"><img src="${src}" alt=""><button type="button" class="sticker-del" data-del-lib="${i}">✕</button></div>`).join('');
+      grid.querySelectorAll('[data-place-sticker]').forEach(el => el.addEventListener('click', e => {
+        if (e.target.closest('[data-del-lib]')) return;
+        const nextZ = config.placedStickers.reduce((m, s) => Math.max(m, s.z || 0), 0) + 1;
+        const st = {
+          id: 'st-' + Date.now(),
+          label: 'Stikker #' + (config.placedStickers.length + 1),
+          src: stickerLibrary[Number(el.dataset.placeSticker)],
+          x: 50, y: 25, width: 140, rotate: 0, opacity: 100, layer: 'front', z: nextZ, flipX: false
+        };
+        config.placedStickers.push(st);
+        selectedStickerId = st.id;
+        saveAll();
+        renderStickersOnPreview();
+        updateSelectedStickerPanel();
+        renderStickerLayers();
+      }));
+      grid.querySelectorAll('[data-del-lib]').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); stickerLibrary.splice(Number(btn.dataset.delLib), 1); saveAll(); renderStickerLibrary(); }));
+    }
+
+    function renderStickerLayers() {
+      const box = document.getElementById('stickerLayersList');
+      if (!box) return;
+      if (!config.placedStickers.length) {
+        box.innerHTML = `<p style="font-size:11px; color:var(--ui-muted); text-align:center; padding:8px 0; margin:0;">Ühtegi stikkerit pole veel lisatud.</p>`;
+        return;
+      }
+      const sorted = [...config.placedStickers].sort((a, b) => (b.z || 0) - (a.z || 0));
+      box.innerHTML = sorted.map((st, idx) => `
+        <div class="layer-item ${selectedStickerId === st.id ? 'active' : ''}" data-layer-select="${st.id}">
+          <div class="layer-thumb"><img src="${st.src}" alt=""></div>
+          <div class="layer-info">
+            <div class="layer-name">${esc(st.label || 'Stikker')}</div>
+            <div class="layer-meta">${st.layer === 'back' ? 'Taustal' : 'Ees'} • ${st.width}px • ${st.rotate}°</div>
+          </div>
+          <div class="block-arrows">
+            <button type="button" class="arrow-btn" data-st-move="up" data-st-id="${st.id}" ${idx === 0 ? 'disabled' : ''} title="Ettepoole">↑</button>
+            <button type="button" class="arrow-btn" data-st-move="down" data-st-id="${st.id}" ${idx === sorted.length - 1 ? 'disabled' : ''} title="Tahapoole">↓</button>
+          </div>
+        </div>`).join('');
+
+      box.querySelectorAll('[data-layer-select]').forEach(el => {
+        el.addEventListener('click', e => {
+          if (e.target.closest('[data-st-move]')) return;
+          selectedStickerId = el.dataset.layerSelect;
+          updateSelectedStickerPanel();
+          renderStickersOnPreview();
+          renderStickerLayers();
+        });
+      });
+      box.querySelectorAll('[data-st-move]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          moveStickerOrder(btn.dataset.stId, btn.dataset.stMove === 'up' ? 1 : -1);
+        });
+      });
+    }
+
+    function moveStickerOrder(id, dir) {
+      const sorted = [...config.placedStickers].sort((a, b) => (a.z || 0) - (b.z || 0));
+      const idx = sorted.findIndex(s => s.id === id);
+      const targetIdx = idx + dir;
+      if (idx === -1 || targetIdx < 0 || targetIdx >= sorted.length) return;
+      [sorted[idx], sorted[targetIdx]] = [sorted[targetIdx], sorted[idx]];
+      sorted.forEach((s, i) => s.z = i + 1);
+      saveAll();
+      renderStickersOnPreview();
+      renderStickerLayers();
+    }
+
+    function renderSpacersEditor() {
+      const box = document.getElementById('spacersEditorContainer');
+      box.innerHTML = config.spacers.map((sp, i) => `<div style="display:flex; align-items:center; gap:8px; margin-bottom:6px; background:#fff; padding:6px 8px; border:1px solid #d4cdc2; border-radius:8px;"><span style="font-size:10.5px; font-weight:600;">Ruum #${i+1} (${sp.height}px)</span><input type="range" min="20" max="360" value="${sp.height}" data-sp-h="${sp.id}" style="flex:1;"><button type="button" class="btn btn-danger btn-sm" data-sp-del="${sp.id}">✕</button></div>`).join('');
+      box.querySelectorAll('[data-sp-h]').forEach(rng => rng.addEventListener('input', () => { const sp = config.spacers.find(x => x.id === rng.dataset.spH); if (sp) { sp.height = Number(rng.value); saveAll(); renderSpacersEditor(); renderInvitation(); } }));
+      box.querySelectorAll('[data-sp-del]').forEach(btn => btn.addEventListener('click', () => { config.spacers = config.spacers.filter(x => x.id !== btn.dataset.spDel); saveAll(); renderSpacersEditor(); renderInvitation(); }));
+    }
+
+    function updateSelectedStickerPanel() {
+      const card = document.getElementById('selectedStickerCard'), st = config.placedStickers.find(x => x.id === selectedStickerId);
+      if (!st) { card.style.display = 'none'; return; }
+      card.style.display = 'block';
+      document.getElementById('stSizeRange').value = Math.min(600, st.width);
+      document.getElementById('stSizeNum').value = st.width;
+      document.getElementById('stSizeVal').textContent = st.width;
+      document.getElementById('stRotRange').value = Math.max(-180, Math.min(180, st.rotate));
+      document.getElementById('stRotNum').value = st.rotate;
+      document.getElementById('stRotVal').textContent = st.rotate;
+      const op = st.opacity === undefined ? 100 : st.opacity;
+      document.getElementById('stOpacityRange').value = op;
+      document.getElementById('stOpacityVal').textContent = op;
+      document.getElementById('stLayerSelect').value = st.layer || 'front';
+    }
+
+    function renderStickersOnPreview() {
+      const front = document.getElementById('stickerLayerFront');
+      const back = document.getElementById('stickerLayerBack');
+      if (!front || !back) return;
+
+      const sorted = [...config.placedStickers].sort((a, b) => (a.z || 0) - (b.z || 0));
+      const makeHtml = (st) => {
+        const flip = st.flipX ? ' scaleX(-1)' : '';
+        const op = (st.opacity === undefined ? 100 : st.opacity) / 100;
+        return `<div class="placed-sticker ${mode === 'builder' && selectedStickerId === st.id ? 'selected' : ''}" data-placed-id="${st.id}" style="left:${st.x}%; top:${st.y}%; width:${st.width}px; opacity:${op}; z-index:${st.z || 1}; transform:translate(-50%,-50%) rotate(${st.rotate}deg)${flip};"><img src="${st.src}" draggable="false"></div>`;
+      };
+
+      back.innerHTML = sorted.filter(s => s.layer === 'back').map(makeHtml).join('');
+      front.innerHTML = sorted.filter(s => s.layer !== 'back').map(makeHtml).join('');
+
+      if (mode !== 'builder') return;
+      const frame = document.getElementById('previewFrame');
+      document.querySelectorAll('.placed-sticker').forEach(el => {
+        const startDrag = (cx, cy) => {
+          selectedStickerId = el.dataset.placedId;
+          updateSelectedStickerPanel();
+          renderStickerLayers();
+          document.querySelectorAll('.placed-sticker').forEach(p => p.classList.toggle('selected', p.dataset.placedId === selectedStickerId));
+          const st = config.placedStickers.find(x => x.id === selectedStickerId); if (!st) return;
+          const rect = frame.getBoundingClientRect();
+          const move = (mx, my) => {
+            st.x = Math.round(Math.max(0, Math.min(100, ((mx - rect.left) / rect.width) * 100)) * 10) / 10;
+            st.y = Math.round(Math.max(0, Math.min(100, ((my - rect.top) / rect.height) * 100)) * 10) / 10;
+            el.style.left = st.x + '%';
+            el.style.top = st.y + '%';
+          };
+          const onM = e => move(e.clientX, e.clientY), onT = e => { if (e.touches[0]) move(e.touches[0].clientX, e.touches[0].clientY); };
+          const stop = () => { window.removeEventListener('mousemove', onM); window.removeEventListener('mouseup', stop); window.removeEventListener('touchmove', onT); window.removeEventListener('touchend', stop); saveAll(); };
+          window.addEventListener('mousemove', onM); window.addEventListener('mouseup', stop); window.addEventListener('touchmove', onT, { passive: true }); window.addEventListener('touchend', stop);
+        };
+        el.addEventListener('mousedown', e => { e.preventDefault(); e.stopPropagation(); startDrag(e.clientX, e.clientY); });
+        el.addEventListener('touchstart', e => { if (e.touches[0]) { e.stopPropagation(); startDrag(e.touches[0].clientX, e.touches[0].clientY); } }, { passive: true });
+      });
+    }
+
+    /* ==================== TEMPLATES & STANDALONE EXPORT ==================== */
+    function renderTemplatesList() {
+      const box = document.getElementById('templatesListContainer');
+      if (!box) return;
+      if (!savedTemplates.length) {
+        box.innerHTML = `<p style="font-size:11px; color:var(--ui-muted); margin:0; text-align:center; padding:8px 0;">Salvestatud malle veel pole. Vajuta „Salvesta“ või üleval „★ Salvesta mallina“.</p>`;
+        return;
+      }
+      box.innerHTML = savedTemplates.map((tpl, i) => `
+        <div class="tpl-item">
+          <div class="tpl-info">
+            <div class="tpl-name">${esc(tpl.name)}</div>
+            <div class="tpl-meta">${esc(tpl.date)} • ${(tpl.config?.placedStickers || []).length} stikkerit</div>
+          </div>
+          <div style="display:flex; gap:4px;">
+            <button type="button" class="btn btn-primary btn-sm" data-tpl-load="${i}">Ava</button>
+            <button type="button" class="btn btn-danger btn-sm" data-tpl-del="${i}">✕</button>
+          </div>
+        </div>`).join('');
+
+      box.querySelectorAll('[data-tpl-load]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tpl = savedTemplates[Number(btn.dataset.tplLoad)];
+          if (!tpl) return;
+          config = JSON.parse(JSON.stringify(tpl.config));
+          selectedStickerId = null;
+          applyThemeVariables();
+          renderStylePresets();
+          syncColorPickers();
+          renderBlocksTab();
+          syncTextInputs();
+          renderStickerLayers();
+          renderSpacersEditor();
+          updateSelectedStickerPanel();
+          updateMainViewVisibility();
+          saveAll();
+          showToast('Mall laaditud: ' + tpl.name);
+        });
+      });
+
+      box.querySelectorAll('[data-tpl-del]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!confirm('Kas kustutada see mall?')) return;
+          savedTemplates.splice(Number(btn.dataset.tplDel), 1);
+          saveAll();
+          renderTemplatesList();
+          showToast('Mall kustutatud!');
+        });
+      });
+    }
+
+    function saveCurrentAsTemplate(customName) {
+      const name = (customName || prompt('Anna mallile nimi (nt. Minu valmis pulmakutse):', `${config.name1} & ${config.name2} mall`) || '').trim();
+      if (!name) return;
+      savedTemplates.unshift({
+        id: 'tpl-' + Date.now(),
+        name,
+        date: new Date().toISOString().slice(0, 10),
+        config: JSON.parse(JSON.stringify(config))
+      });
+      saveAll();
+      renderTemplatesList();
+      showToast('Mall salvestatud: ' + name);
+    }
+
+    function downloadStandaloneStudio() {
+      const payload = {
+        config,
+        customStyles,
+        stickerLibrary,
+        rsvps,
+        savedTemplates
+      };
+      const clone = document.documentElement.cloneNode(true);
+      const emb = clone.querySelector('#embeddedStateScript');
+      if (emb) emb.textContent = JSON.stringify(payload).replace(/</g, '\\u003c');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['<!DOCTYPE html>\n' + clone.outerHTML], { type: 'text/html;charset=utf-8' }));
+      a.download = `kutse-stuudio-${config.name1}-${config.name2}.html`.toLowerCase().replace(/\s+/g, '-');
+      a.click();
+      showToast('Iseseisev stuudio-fail alla laetud!');
+    }
+
+    /* ==================== INVITATION RENDER ==================== */
+    function organicWaveTop(color) { return `<svg class="wave-edge" viewBox="0 0 390 42" preserveAspectRatio="none"><path d="M0,26 C85,0 165,42 260,18 C315,5 360,10 390,14 L390,42 L0,42 Z" fill="${color}"/></svg>`; }
+    function organicWaveBottom(color) { return `<svg class="wave-edge" viewBox="0 0 390 42" preserveAspectRatio="none"><path d="M0,0 L390,0 L390,26 C300,6 210,40 115,18 C65,7 25,14 0,18 Z" fill="${color}"/></svg>`; }
+    function wrapBlock(id, innerHtml) {
+      const st = (config.blockStyles && config.blockStyles[id]) || 'none';
+      if (st === 'wave') {
+        return `<div class="blk-wrap bstyle-wave" data-blk-id="${id}">${organicWaveTop(config.primaryColor)}<section class="inv-section"><div class="blk-inner">${innerHtml}</div></section>${organicWaveBottom(config.primaryColor)}</div>`;
+      }
+      return `<div class="blk-wrap bstyle-${st}" data-blk-id="${id}"><section class="inv-section"><div class="blk-inner">${innerHtml}</div></section></div>`;
+    }
+
+    function renderInvitation() {
+      const container = document.getElementById('invitationContent');
+      const dt = new Date((config.date || '2028-08-28') + 'T15:00:00');
+      const validDt = isNaN(dt.getTime()) ? new Date('2028-08-28T15:00:00') : dt;
+      const dd = String(validDt.getDate()).padStart(2, '0'), mm = String(validDt.getMonth() + 1).padStart(2, '0'), yyyy = validDt.getFullYear();
+      let html = '';
+
+      config.blockOrder.forEach(blockId => {
+        if (!config.enabledBlocks[blockId]) return;
+        switch (blockId) {
+          case 'hero': {
+            const nSize = config.namesSize || 56;
+            const isStack = config.namesLayout === 'stack';
+            const hSub = config.heroOffsets?.sub || { x: 0, y: 0 };
+            const hNames = config.heroOffsets?.names || { x: 0, y: 0 };
+            const hDate = config.heroOffsets?.date || { x: 0, y: 0 };
+
+            html += `<section class="inv-hero hero-edge-${config.heroEdge || 'fade'}" style="background-image:url('${esc(config.heroImg)}')">
+              <div class="inv-hero-overlay"></div>
+              <div class="inv-hero-content" style="text-align:center;">
+                <div>
+                  <div class="inv-subtitle hero-drag" data-hero-drag="sub" style="color:rgba(255,255,255,0.9); transform:translate(${hSub.x}px, ${hSub.y}px);">Meie pulmapäev</div>
+                </div>
+                <div>
+                  <h1 class="inv-names hero-drag ${isStack ? 'names-stack' : ''}" data-hero-drag="names" style="font-size:${nSize}px; transform:translate(${hNames.x}px, ${hNames.y}px);">
+                    <span style="white-space:nowrap;">${esc(config.name1)}</span>
+                    <span class="hero-amp">&amp;</span>
+                    <span style="white-space:nowrap;">${esc(config.name2)}</span>
+                  </h1>
+                </div>
+                <div>
+                  <div class="inv-date hero-drag" data-hero-drag="date" style="transform:translate(${hDate.x}px, ${hDate.y}px);">${dd}.${mm}.${yyyy}</div>
+                </div>
+              </div>
+            </section>`;
+            if (config.heroEdge === 'wave') html += `<div style="margin-top:-40px;position:relative;z-index:3;">${organicWaveTop(config.bgColor)}</div>`;
+            break;
+          }
+
+          case 'music': {
+            const url = (config.musicUrl || '').trim();
+            const isSpotify = url.includes('spotify.com');
+            const isMp3 = url.endsWith('.mp3') || url.endsWith('.ogg') || url.endsWith('.wav');
+            let mHtml = '';
+            if (isSpotify) {
+              const embedUrl = url.replace('open.spotify.com/', 'open.spotify.com/embed/');
+              mHtml = `<iframe style="border-radius:12px; border:none; width:100%; height:80px;" src="${esc(embedUrl)}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;
+            } else if (isMp3) {
+              mHtml = `<audio controls style="width:100%; max-width:340px;"><source src="${esc(url)}"></audio>`;
+            } else {
+              mHtml = `<div class="inv-music-box"><button type="button" class="inv-play-btn" id="invMusicBtn">▶</button><div><div style="font-family:'Inter',sans-serif; font-size:10px; text-transform:uppercase; letter-spacing:0.15em; color:var(--inv-muted);">♫ Kuula meie laulu</div><div id="invMusicStatus" style="font-size:14px; font-weight:600;">Meie meloodia (või lisa Spotify/MP3)</div></div></div>`;
+            }
+            html += wrapBlock(blockId, mHtml);
+            break;
+          }
+
+          case 'welcome':
+            html += wrapBlock(blockId, `<div class="inv-subtitle">Kutsume teid</div><h2 class="inv-title">Kallid külalised</h2><p class="inv-text">${esc(config.welcomeText)}</p>`);
+            break;
+
+          case 'countdown':
+            html += wrapBlock(blockId, `<h2 class="inv-title">Pulmadeni on jäänud</h2><div class="inv-countdown" id="invCountdown"><div class="inv-cd-item"><div class="inv-cd-num" id="cdD">00</div><div class="inv-cd-lbl">Päeva</div></div><div class="inv-cd-item"><div class="inv-cd-num" id="cdH">00</div><div class="inv-cd-lbl">Tundi</div></div><div class="inv-cd-item"><div class="inv-cd-num" id="cdM">00</div><div class="inv-cd-lbl">Minutit</div></div><div class="inv-cd-item"><div class="inv-cd-num" id="cdS">00</div><div class="inv-cd-lbl">Sekundit</div></div></div>`);
+            break;
+
+          case 'calendar': {
+            const y = validDt.getFullYear(), m = validDt.getMonth(), dSel = validDt.getDate();
+            const first = (new Date(y, m, 1).getDay() + 6) % 7, total = new Date(y, m + 1, 0).getDate();
+            let cells = ['E','T','K','N','R','L','P'].map(x => `<div class="inv-cal-head">${x}</div>`).join('');
+            for (let i = 0; i < first; i++) cells += '<div></div>';
+            for (let d = 1; d <= total; d++) cells += `<div class="inv-cal-day ${d === dSel ? 'selected' : ''}">${d}</div>`;
+            html += wrapBlock(blockId, `<h2 class="inv-title">${ET_MONTHS[m]} ${y}</h2><div class="inv-cal-grid">${cells}</div>`);
+            break;
+          }
+
+          case 'schedule': {
+            const isDark = config.blockStyles[blockId] === 'wave' || config.blockStyles[blockId] === 'solid';
+            const waveCol = isDark ? '#ffffff' : config.primaryColor;
+            const waveSvg = config.timelineStyle === 'wave' ? `<svg class="inv-sched-wave-svg" viewBox="0 0 28 320" preserveAspectRatio="none"><path d="M14,0 Q26,40 14,80 T14,160 T14,240 T14,320" fill="none" stroke="${waveCol}" stroke-width="2"/></svg>` : '';
+            const rows = config.schedule.map(item => `<div class="inv-sched-item"><div class="inv-sched-time">${esc(item.time)}</div><div class="inv-sched-title">${esc(item.title)}</div></div>`).join('');
+            html += wrapBlock(blockId, `<div class="inv-subtitle">Päeva kulg</div><h2 class="inv-title">Päevakava</h2><div class="inv-sched-wrap">${waveSvg}${rows}</div>`);
+            break;
+          }
+
+          case 'venue':
+            html += wrapBlock(blockId, `<div class="inv-subtitle">Peopaik</div><h2 class="inv-title">${esc(config.venueName)}</h2><p class="inv-text">${esc(config.venueAddress)}</p><a class="inv-btn inv-btn-primary" href="${esc(config.mapUrl)}" target="_blank" rel="noopener noreferrer">Ava kaart →</a>`);
+            break;
+
+          case 'transport':
+            html += wrapBlock(blockId, `<div class="inv-subtitle">Kuidas kohale jõuda</div><h2 class="inv-title">Transport</h2><p class="inv-text">${esc(config.transportText)}</p>`);
+            break;
+
+          case 'hotels': {
+            const list = (config.hotelsText || '').split('\n').filter(Boolean).map(l => `<div style="padding:8px 0; border-bottom:1px dashed rgba(0,0,0,0.1);">${esc(l)}</div>`).join('');
+            html += wrapBlock(blockId, `<div class="inv-subtitle">Ööbimine</div><h2 class="inv-title">Majutus</h2><div class="inv-box">${list}</div>`);
+            break;
+          }
+
+          case 'dresscode':
+            html += wrapBlock(blockId, `<div class="inv-subtitle">Värvipalett</div><h2 class="inv-title">Dresscode</h2><p class="inv-text">${esc(config.dresscodeText)}</p><div class="inv-swatches">${config.dresscodeColors.map(c => `<span class="inv-swatch" style="background:${c}"></span>`).join('')}</div>`);
+            break;
+
+          case 'adultsOnly':
+            html += wrapBlock(blockId, `<div class="inv-subtitle" style="font-weight:700;">NB! Lastevaba pidu</div><p class="inv-text" style="font-size:15px;">${esc(config.adultsOnlyText)}</p>`);
+            break;
+
+          case 'gifts':
+            html += wrapBlock(blockId, `<h2 class="inv-title">Kingisoovid</h2><div class="inv-box"><p class="inv-text" style="font-size:15px;">${esc(config.giftText)}</p><div class="inv-iban">${esc(config.iban)}</div><div style="font-family:'Inter',sans-serif; font-size:11px; color:var(--inv-muted); margin-bottom:8px;">Saaja: ${esc(config.ibanRecipient)}</div><button type="button" class="inv-btn inv-btn-primary" id="invCopyIbanBtn" style="margin-top:4px;">Kopeeri IBAN</button></div>`);
+            break;
+
+          case 'organizer':
+            html += wrapBlock(blockId, `<div class="inv-subtitle">Küsimuste korral</div><h2 class="inv-title">Korraldaja</h2><p class="inv-text"><strong>${esc(config.organizerName)}</strong><br>${esc(config.organizerPhone)}</p>${config.organizerLink ? `<a class="inv-btn inv-btn-primary" href="${esc(config.organizerLink)}" target="_blank">Kirjuta korraldajale →</a>` : ''}`);
+            break;
+
+          case 'chat':
+            html += wrapBlock(blockId, `<div class="inv-subtitle">Külaliste suhtlus</div><h2 class="inv-title" style="font-size:38px;">Külaliste chat</h2><p class="inv-text" style="font-size:14px;">Liitu meie ühise Telegrami grupiga, et jagada pilte ja uudiseid.</p><a class="inv-btn inv-btn-primary" href="${esc(config.chatLink)}" target="_blank">Liitu chatiga →</a>`);
+            break;
+
+          case 'gallery':
+            html += wrapBlock(blockId, `<h2 class="inv-title">Fotogalerii</h2><div class="inv-gallery">${config.gallery.map(u => `<img src="${esc(u)}" alt="">`).join('')}</div>`);
+            break;
+
+          case 'rsvp':
+            html += wrapBlock(blockId, `
+              <h2 class="inv-title">Külalise ankeet</h2>
+              <form class="inv-rsvp-form" id="invRsvpForm">
+                <div class="rsvp-mode-toggle">
+                  <button type="button" class="rsvp-mode-btn active" data-rsvp-mode="solo">Tulen üksi</button>
+                  <button type="button" class="rsvp-mode-btn" data-rsvp-mode="family">Tuleme perega</button>
+                </div>
+
+                <div id="rsvpSoloFields">
+                  <input type="text" id="rsvpSoloName" placeholder="Sinu nimi ja perekonnanimi">
+                  <input type="text" id="rsvpSoloAllergy" placeholder="Toiduallergiad / märkused">
+                </div>
+
+                <div id="rsvpFamilyFields" style="display:none;">
+                  <div id="rsvpFamilyRows"></div>
+                  <button type="button" class="rsvp-add-btn" id="addFamilyMemberBtn">+ Lisa pereliige</button>
+                </div>
+
+                <select id="rsvpAttendance">
+                  <option value="Jah">Rõõmuga osalen!</option>
+                  <option value="Ei">Kahjuks ei saa tulla</option>
+                </select>
+
+                <button type="submit" class="rsvp-submit-btn">SAADA VASTUS</button>
+              </form>
+            `);
+            break;
+        }
+      });
+
+      config.spacers.forEach(sp => { html += `<div class="inv-spacer ${mode === 'builder' ? 'edit-mode' : ''}" style="height:${sp.height}px;">${mode === 'builder' ? `<span class="inv-spacer-badge">Tühi ruum ${sp.height}px</span>` : ''}</div>`; });
+      html += `<footer style="padding:26px; text-align:center; font-family:'Inter',sans-serif; font-size:11px; color:var(--inv-muted); letter-spacing:0.12em; text-transform:uppercase;">${esc(config.name1)} &amp; ${esc(config.name2)} • ${dd}.${mm}.${yyyy}</footer>`;
+      container.innerHTML = html;
+      renderStickersOnPreview();
+      bindInvitationInteractiveEvents();
+      updateCountdown();
+    }
+
+    let audioCtx = null, melodyTimer = null, isMusicPlaying = false, chordIdx = 0;
+    const CHORDS = [[261.63,329.63,392.00,493.88],[220.00,261.63,329.63,392.00],[174.61,220.00,261.63,329.63],[196.00,246.94,293.66,392.00]];
+    function toggleMusic() {
+      const btn = document.getElementById('invMusicBtn'), st = document.getElementById('invMusicStatus');
+      if (isMusicPlaying) { isMusicPlaying = false; clearInterval(melodyTimer); if (btn) btn.textContent = '▶'; if (st) st.textContent = 'Peatatud'; return; }
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        isMusicPlaying = true; if (btn) btn.textContent = '❚❚'; if (st) st.textContent = 'Mängib meie meloodia...';
+        const play = () => {
+          if (!isMusicPlaying) return;
+          const now = audioCtx.currentTime;
+          CHORDS[chordIdx % CHORDS.length].forEach((f, i) => {
+            const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+            o.type = 'sine'; o.frequency.setValueAtTime(f, now + i * 0.14);
+            g.gain.setValueAtTime(0.0001, now + i * 0.14); g.gain.exponentialRampToValueAtTime(0.04, now + i * 0.14 + 0.35); g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.14 + 2.4);
+            o.connect(g); g.connect(audioCtx.destination); o.start(now + i * 0.14); o.stop(now + i * 0.14 + 2.5);
+          }); chordIdx++;
+        }; play(); melodyTimer = setInterval(play, 2500);
+      } catch (e) {}
+    }
+
+    function bindInvitationInteractiveEvents() {
+      const mb = document.getElementById('invMusicBtn'); if (mb) mb.addEventListener('click', toggleMusic);
+      const cib = document.getElementById('invCopyIbanBtn'); if (cib) cib.addEventListener('click', () => copyText(config.iban, 'IBAN kopeeritud!'));
+
+      /* Drag-and-drop для текста на обложке */
+      if (mode === 'builder') {
+        if (!config.heroOffsets) config.heroOffsets = { sub: { x: 0, y: 0 }, names: { x: 0, y: 0 }, date: { x: 0, y: 0 } };
+        document.querySelectorAll('[data-hero-drag]').forEach(el => {
+          const key = el.dataset.heroDrag;
+          const start = (cx, cy) => {
+            const origin = config.heroOffsets[key] || { x: 0, y: 0 };
+            const sx = cx - origin.x, sy = cy - origin.y;
+            const move = (mx, my) => {
+              const nx = Math.round(mx - sx), ny = Math.round(my - sy);
+              config.heroOffsets[key] = { x: nx, y: ny };
+              el.style.transform = `translate(${nx}px, ${ny}px)`;
+            };
+            const onM = e => move(e.clientX, e.clientY);
+            const onT = e => { if (e.touches[0]) move(e.touches[0].clientX, e.touches[0].clientY); };
+            const stop = () => {
+              window.removeEventListener('mousemove', onM); window.removeEventListener('mouseup', stop);
+              window.removeEventListener('touchmove', onT); window.removeEventListener('touchend', stop);
+              saveAll();
+            };
+            window.addEventListener('mousemove', onM); window.addEventListener('mouseup', stop);
+            window.addEventListener('touchmove', onT, { passive: true }); window.addEventListener('touchend', stop);
+          };
+          el.addEventListener('mousedown', e => { e.preventDefault(); start(e.clientX, e.clientY); });
+          el.addEventListener('touchstart', e => { if (e.touches[0]) start(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+        });
+      }
+
+      /* Универсальный Drag-and-Drop + Инспектор для КАЖДОЙ детали */
+      if (mode === 'builder') {
+        if (!config.elOffsets) config.elOffsets = {};
+
+        const selectors = [
+          '.inv-section .inv-subtitle',
+          '.inv-section .inv-title',
+          '.inv-section .inv-text',
+          '.inv-section .inv-music-box',
+          '.inv-section .inv-countdown',
+          '.inv-section .inv-cd-item',
+          '.inv-section .inv-cal-grid',
+          '.inv-section .inv-sched-wrap',
+          '.inv-section .inv-sched-wave-svg',
+          '.inv-section .inv-sched-item',
+          '.inv-section .inv-sched-time',
+          '.inv-section .inv-sched-title',
+          '.inv-section .inv-swatches',
+          '.inv-section .inv-swatch',
+          '.inv-section .inv-box',
+          '.inv-section .inv-gallery img',
+          '.inv-section .inv-rsvp-form',
+          '.inv-section .inv-btn'
+        ].join(', ');
+
+        const inspector = document.getElementById('detailInspector');
+        const diX = document.getElementById('diX'), diY = document.getElementById('diY');
+        const diScale = document.getElementById('diScale'), diRot = document.getElementById('diRot');
+        let activeKey = null, activeEl = null;
+
+        const applyTransform = (el, st) => {
+          const x = st.x || 0, y = st.y || 0, s = st.scale || 1, r = st.rot || 0;
+          el.style.transform = `translate(${x}px, ${y}px) scale(${s}) rotate(${r}deg)`;
+        };
+
+        const openInspector = (key, el, label) => {
+          activeKey = key; activeEl = el;
+          const st = config.elOffsets[key] || { x: 0, y: 0, scale: 1, rot: 0 };
+          document.getElementById('diTitle').textContent = label;
+          diX.value = st.x || 0; document.getElementById('diXVal').textContent = (st.x || 0) + 'px';
+          diY.value = st.y || 0; document.getElementById('diYVal').textContent = (st.y || 0) + 'px';
+          const sc = Math.round((st.scale || 1) * 100);
+          diScale.value = sc; document.getElementById('diScaleVal').textContent = sc + '%';
+          diRot.value = st.rot || 0; document.getElementById('diRotVal').textContent = (st.rot || 0) + '°';
+          inspector.classList.add('show');
+        };
+
+        document.getElementById('diClose').onclick = () => inspector.classList.remove('show');
+        const syncFromInspector = () => {
+          if (!activeKey || !activeEl) return;
+          const st = {
+            x: Number(diX.value),
+            y: Number(diY.value),
+            scale: Number(diScale.value) / 100,
+            rot: Number(diRot.value)
+          };
+          config.elOffsets[activeKey] = st;
+          document.getElementById('diXVal').textContent = st.x + 'px';
+          document.getElementById('diYVal').textContent = st.y + 'px';
+          document.getElementById('diScaleVal').textContent = Math.round(st.scale * 100) + '%';
+          document.getElementById('diRotVal').textContent = st.rot + '°';
+          applyTransform(activeEl, st);
+          saveAll();
+        };
+        [diX, diY, diScale, diRot].forEach(inp => inp.oninput = syncFromInspector);
+        document.getElementById('diReset').onclick = () => {
+          if (!activeKey || !activeEl) return;
+          delete config.elOffsets[activeKey];
+          activeEl.style.transform = '';
+          openInspector(activeKey, activeEl, document.getElementById('diTitle').textContent);
+          saveAll();
+        };
+
+        document.querySelectorAll(selectors).forEach((el, idx) => {
+          const blk = el.closest('.blk-wrap');
+          const key = (blk ? (blk.dataset.blkId || 'b' + [...document.querySelectorAll('.blk-wrap')].indexOf(blk)) : 'g')
+            + '_' + (el.className && typeof el.className === 'string' ? el.className.split(' ')[0] : el.tagName.toLowerCase()) + '_' + idx;
+          const niceName = (el.textContent || '').trim().slice(0, 18) || el.tagName;
+
+          el.dataset.dragKey = key;
+          el.classList.add('is-draggable');
+
+          if (config.elOffsets[key]) applyTransform(el, config.elOffsets[key]);
+
+          const startDrag = (cx, cy) => {
+            const origin = config.elOffsets[key] || { x: 0, y: 0, scale: 1, rot: 0 };
+            const sx = cx - (origin.x || 0);
+            const sy = cy - (origin.y || 0);
+            el.classList.add('dragging-now');
+            openInspector(key, el, niceName);
+
+            const move = (mx, my) => {
+              const st = Object.assign({}, config.elOffsets[key] || origin, {
+                x: Math.round(mx - sx),
+                y: Math.round(my - sy)
+              });
+              config.elOffsets[key] = st;
+              applyTransform(el, st);
+              diX.value = st.x; document.getElementById('diXVal').textContent = st.x + 'px';
+              diY.value = st.y; document.getElementById('diYVal').textContent = st.y + 'px';
+            };
+            const onM = e => move(e.clientX, e.clientY);
+            const onT = e => { if (e.touches[0]) move(e.touches[0].clientX, e.touches[0].clientY); };
+            const stop = () => {
+              el.classList.remove('dragging-now');
+              window.removeEventListener('mousemove', onM);
+              window.removeEventListener('mouseup', stop);
+              window.removeEventListener('touchmove', onT);
+              window.removeEventListener('touchend', stop);
+              saveAll();
+            };
+            window.addEventListener('mousemove', onM);
+            window.addEventListener('mouseup', stop);
+            window.addEventListener('touchmove', onT, { passive: true });
+            window.addEventListener('touchend', stop);
+          };
+
+          el.addEventListener('mousedown', e => {
+            if (e.target.closest('input, textarea, select, button, a')) return;
+            e.preventDefault();
+            e.stopPropagation();
+            startDrag(e.clientX, e.clientY);
+          });
+          el.addEventListener('touchstart', e => {
+            if (e.target.closest('input, textarea, select, button, a')) return;
+            if (e.touches[0]) {
+              e.stopPropagation();
+              startDrag(e.touches[0].clientX, e.touches[0].clientY);
+            }
+          }, { passive: true });
+        });
+      }
+
+      const form = document.getElementById('invRsvpForm');
+      if (form) {
+        let rsvpMode = 'solo';
+        let memberIdx = 0;
+
+        const soloFields = document.getElementById('rsvpSoloFields');
+        const familyFields = document.getElementById('rsvpFamilyFields');
+        const familyRows = document.getElementById('rsvpFamilyRows');
+
+        const addFamRow = () => {
+          memberIdx++;
+          const row = document.createElement('div');
+          row.className = 'rsvp-fam-row';
+          row.innerHTML = `
+            <input type="text" class="fm-name" placeholder="${memberIdx}. pereliikme nimi">
+            <input type="text" class="fm-allergy" placeholder="Allergia">
+            ${memberIdx > 1
+              ? `<button type="button" class="rsvp-del-row" title="Eemalda">✕</button>`
+              : `<span style="width:30px;"></span>`}
+          `;
+          const delBtn = row.querySelector('.rsvp-del-row');
+          if (delBtn) delBtn.addEventListener('click', () => row.remove());
+          familyRows.appendChild(row);
+        };
+
+        addFamRow();
+
+        form.querySelectorAll('[data-rsvp-mode]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            rsvpMode = btn.dataset.rsvpMode;
+            form.querySelectorAll('[data-rsvp-mode]').forEach(b => b.classList.toggle('active', b === btn));
+            soloFields.style.display = rsvpMode === 'solo' ? 'block' : 'none';
+            familyFields.style.display = rsvpMode === 'family' ? 'block' : 'none';
+          });
+        });
+
+        document.getElementById('addFamilyMemberBtn').addEventListener('click', addFamRow);
+
+        form.addEventListener('submit', e => {
+          e.preventDefault();
+          const attending = document.getElementById('rsvpAttendance').value;
+          let familyName = '';
+          let guests = [];
+
+          if (rsvpMode === 'solo') {
+            const name = document.getElementById('rsvpSoloName').value.trim();
+            const allergy = document.getElementById('rsvpSoloAllergy').value.trim();
+            if (!name) { showToast('Palun sisesta oma nimi!'); return; }
+            familyName = name;
+            guests = [{ name, attending, meal: '—', allergy: allergy || '—', drink: '—' }];
+          } else {
+            const rows = [...familyRows.querySelectorAll('.rsvp-fam-row')];
+            guests = rows.map(r => ({
+              name: r.querySelector('.fm-name').value.trim(),
+              attending,
+              meal: '—',
+              allergy: r.querySelector('.fm-allergy').value.trim() || '—',
+              drink: '—'
+            })).filter(g => g.name);
+            if (!guests.length) { showToast('Palun lisa vähemalt üks pereliige!'); return; }
+            familyName = guests.length > 1 ? `Perekond (${guests[0].name})` : guests[0].name;
+          }
+
+          const entry = {
+            id: 'rsvp-' + Date.now(),
+            familyName,
+            date: new Date().toISOString().slice(0, 10),
+            guests,
+            note: ''
+          };
+          rsvps.unshift(entry);
+          saveAll();
+
+          if (sb && currentInvitationId) {
+            sb.from('rsvps').insert([{
+              invitation_id: currentInvitationId,
+              family_name: entry.familyName,
+              guests: entry.guests,
+              note: entry.note || ''
+            }]).then(({ error }) => {
+              if (error) console.error('Supabase RSVP insert error:', error);
+            });
+          }
+
+          if (config.sheetsWebhook) {
+            fetch(config.sheetsWebhook, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(entry)
+            }).catch(() => {});
+          }
+
+          form.innerHTML = `
+            <div style="text-align:center; padding:18px 8px;">
+              <div style="font-size:28px; margin-bottom:6px;">✓</div>
+              <h3 style="margin:0 0 6px; color:var(--inv-primary);">Aitäh!</h3>
+              <p style="margin:0; font-size:13px;">Teie vastus (${guests.length} külalist) on edukalt salvestatud.</p>
+            </div>`;
+          showToast('RSVP vastus salvestatud!');
+        });
+      }
+    }
+
+    function updateCountdown() {
+      const box = document.getElementById('invCountdown'); if (!box) return;
+      const diff = Math.max(0, new Date((config.date || '2028-08-28') + 'T15:00:00').getTime() - Date.now());
+      document.getElementById('cdD').textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
+      document.getElementById('cdH').textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, '0');
+      document.getElementById('cdM').textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, '0');
+      document.getElementById('cdS').textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
+    }
+    setInterval(updateCountdown, 1000);
+
+    function renderDashboard() {
+      const wrap = document.getElementById('dashboardContainer');
+      if (mode === 'admin' && !adminUnlocked) {
+        wrap.innerHTML = `
+          <div class="pin-box">
+            <h2 style="margin:0 0 6px; font-size:18px;">Privaatne kliendivaade</h2>
+            <p style="font-size:12px; color:var(--ui-muted); margin:0 0 18px;">Sisesta PIN-kood.</p>
+            <div class="field"><input type="password" id="pinInput" placeholder="PIN-kood" style="text-align:center; font-size:16px; letter-spacing:0.25em;"></div>
+            <button class="btn btn-primary btn-block" id="unlockPinBtn" style="margin-top:10px;">Ava dashboard</button>
+          </div>`;
+        document.getElementById('unlockPinBtn').addEventListener('click', () => {
+          if (document.getElementById('pinInput').value.trim() === (config.adminPin || '2028')) {
+            adminUnlocked = true;
+            renderDashboard();
+          } else showToast('Vale PIN-kood!');
+        });
+        return;
+      }
+
+      const allGuests = [];
+      rsvps.forEach((r, rIdx) => {
+        r.guests.forEach((g, gIdx) => {
+          allGuests.push({ ...g, rIdx, gIdx, familyName: r.familyName, date: r.date, note: r.note });
+        });
+      });
+
+      wrap.innerHTML = `
+        <div class="dashboard-wrap">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+              <h2 style="margin:0; font-size:20px;">${esc(config.name1)} &amp; ${esc(config.name2)} — Külaliste RSVP dashboard</h2>
+              <p style="margin:2px 0 0; font-size:12px; color:var(--ui-muted);">Privaatne vaade — saad nimekirja ise muuta ja täiendada</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-secondary btn-sm" id="addManualGuestBtn">+ Lisa külaline</button>
+              <button class="btn btn-primary btn-sm" id="exportCsvBtn">Lae alla CSV (Excel)</button>
+            </div>
+          </div>
+
+          <div class="dash-stats">
+            <div class="stat-card"><div class="stat-val">${allGuests.filter(g => g.attending === 'Jah').length}</div><div class="stat-lbl">Kinnitanud külalised</div></div>
+            <div class="stat-card"><div class="stat-val">${allGuests.filter(g => g.attending === 'Ei').length}</div><div class="stat-lbl">Ei saa tulla</div></div>
+            <div class="stat-card"><div class="stat-val">${allGuests.filter(g => g.allergy && g.allergy !== '—').length}</div><div class="stat-lbl">Allergiatega külalised</div></div>
+            <div class="stat-card"><div class="stat-val">${rsvps.length}</div><div class="stat-lbl">Registreeritud pered</div></div>
+          </div>
+
+          <div class="dash-controls">
+            <input type="text" id="dashSearch" placeholder="Otsi nime, pere või allergiat..." style="padding:8px 12px; border:1px solid #d4cdc2; border-radius:9px; font-size:12px; min-width:240px;">
+            <select id="dashFilter" style="padding:8px 12px; border:1px solid #d4cdc2; border-radius:9px; font-size:12px;">
+              <option value="all">Kõik vastused</option>
+              <option value="Jah">Ainult tulijad (Jah)</option>
+              <option value="Ei">Ainult mitte-tulijad (Ei)</option>
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table class="rsvp-table">
+              <thead>
+                <tr>
+                  <th>Pere</th>
+                  <th>Külaline</th>
+                  <th>Osalemine</th>
+                  <th>Allergiad</th>
+                  <th>Märkused</th>
+                  <th style="width:90px;">Tegevus</th>
+                </tr>
+              </thead>
+              <tbody id="dashTableBody"></tbody>
+            </table>
+          </div>
+        </div>`;
+
+      const renderRows = () => {
+        const q = document.getElementById('dashSearch').value.toLowerCase();
+        const f = document.getElementById('dashFilter').value;
+        const filtered = allGuests.filter(g =>
+          (f === 'all' || g.attending === f) &&
+          (!q || `${g.familyName} ${g.name} ${g.allergy} ${g.note}`.toLowerCase().includes(q))
+        );
+
+        document.getElementById('dashTableBody').innerHTML = filtered.map(g => `
+          <tr>
+            <td><strong>${esc(g.familyName)}</strong><br><span style="font-size:10px; color:var(--ui-muted);">${esc(g.date)}</span></td>
+            <td>${esc(g.name)}</td>
+            <td><span class="${g.attending === 'Jah' ? 'pill-yes' : 'pill-no'}">${esc(g.attending)}</span></td>
+            <td>${esc(g.allergy)}</td>
+            <td style="color:var(--ui-muted);">${esc(g.note)}</td>
+            <td style="white-space:nowrap;">
+              <button type="button" class="btn btn-secondary btn-sm" style="padding:4px 7px;" onclick="editGuest(${g.rIdx}, ${g.gIdx})" title="Muuda">✎</button>
+              <button type="button" class="btn btn-danger btn-sm" style="padding:4px 7px;" onclick="deleteGuest(${g.rIdx}, ${g.gIdx})" title="Kustuta">✕</button>
+            </td>
+          </tr>`).join('') || `<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--ui-muted);">Vasteid ei leitud.</td></tr>`;
+      };
+      renderRows();
+
+      document.getElementById('dashSearch').addEventListener('input', renderRows);
+      document.getElementById('dashFilter').addEventListener('change', renderRows);
+
+      document.getElementById('addManualGuestBtn').addEventListener('click', () => {
+        const name = prompt('Külalise nimi:');
+        if (!name || !name.trim()) return;
+        const familyName = prompt('Pere / seltskond (jäta tühjaks, kui üksi):', name.trim()) || name.trim();
+        const attending = confirm('Kas külaline tuleb? (OK = Jah, Cancel = Ei)') ? 'Jah' : 'Ei';
+        const allergy = prompt('Allergiad / märkused:', '—') || '—';
+        rsvps.unshift({
+          id: 'rsvp-' + Date.now(),
+          familyName: familyName.trim(),
+          date: new Date().toISOString().slice(0, 10),
+          guests: [{ name: name.trim(), attending, meal: '—', allergy: allergy.trim(), drink: '—' }],
+          note: ''
+        });
+        saveAll();
+        renderDashboard();
+        showToast('Külaline lisatud!');
+      });
+
+      document.getElementById('exportCsvBtn').addEventListener('click', () => {
+        const lines = ['Pere;Kuupäev;Külaline;Osalemine;Allergiad;Märkused'].concat(
+          allGuests.map(g => [g.familyName, g.date, g.name, g.attending, g.allergy, g.note]
+            .map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(';'))
+        );
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' }));
+        a.download = `rsvp-${config.name1}-${config.name2}.csv`.toLowerCase();
+        a.click();
+      });
+    }
+
+    window.editGuest = function(rIdx, gIdx) {
+      const rec = rsvps[rIdx];
+      const g = rec && rec.guests[gIdx];
+      if (!g) return;
+      const newName = prompt('Külalise nimi:', g.name);
+      if (newName === null) return;
+      const newAtt = prompt('Osalemine (Jah või Ei):', g.attending);
+      if (newAtt === null) return;
+      const newAllergy = prompt('Allergiad:', g.allergy);
+      if (newAllergy === null) return;
+      const newNote = prompt('Märkused:', rec.note || '');
+      if (newNote === null) return;
+
+      g.name = newName.trim() || g.name;
+      g.attending = newAtt.trim().toLowerCase() === 'ei' ? 'Ei' : 'Jah';
+      g.allergy = newAllergy.trim() || '—';
+      rec.note = newNote.trim();
+      saveAll();
+      renderDashboard();
+      showToast('Andmed uuendatud!');
+    };
+
+    window.deleteGuest = function(rIdx, gIdx) {
+      if (!confirm('Kas oled kindel, et soovid selle külalise eemaldada?')) return;
+      const rec = rsvps[rIdx];
+      rec.guests.splice(gIdx, 1);
+      if (!rec.guests.length) {
+        if (sb && currentInvitationId && rec.id) {
+          sb.from('rsvps').delete().eq('id', rec.id).catch(() => {});
+        }
+        rsvps.splice(rIdx, 1);
+      } else if (sb && currentInvitationId && rec.id) {
+        sb.from('rsvps').update({ guests: rec.guests }).eq('id', rec.id).catch(() => {});
+      }
+      saveAll();
+      renderDashboard();
+      showToast('Külaline eemaldatud!');
+    };
+
+    function updateMainViewVisibility() {
+      const f = document.getElementById('previewFrame'), d = document.getElementById('dashboardContainer'), b = document.getElementById('toggleDashboardBtn');
+      if (showDashboard) { f.style.display = 'none'; d.style.display = 'flex'; b.textContent = '← Tagasi kutse eelvaatesse'; renderDashboard(); }
+      else { f.style.display = 'block'; d.style.display = 'none'; b.textContent = 'Kliendivaade (RSVP Dashboard)'; renderInvitation(); }
+    }
+
+    checkHashMode(); applyThemeVariables();
+    if (mode !== 'builder') {
+      document.getElementById('sidebar').style.display = 'none';
+      document.getElementById('mainToolbar').style.display = 'none';
+      updateMainViewVisibility();
+    } else {
+      renderStylePresets(); syncColorPickers(); renderBlocksTab(); syncTextInputs(); renderStickerLibrary(); renderStickerLayers(); renderSpacersEditor(); renderTemplatesList();
+      document.getElementById('selHeroEdge').value = config.heroEdge || 'fade';
+      document.getElementById('selTimeline').value = config.timelineStyle || 'wave';
+      updateMainViewVisibility();
+
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active'); document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      }));
+
+      document.getElementById('selHeroEdge').addEventListener('change', e => { config.heroEdge = e.target.value; saveAll(); renderInvitation(); });
+      document.getElementById('selTimeline').addEventListener('change', e => { config.timelineStyle = e.target.value; saveAll(); applyThemeVariables(); renderInvitation(); });
+      ['pickPrimary','pickAccent','pickBg'].forEach(id => document.getElementById(id).addEventListener('input', e => { if (id==='pickPrimary') config.primaryColor=e.target.value; if (id==='pickAccent') config.accentColor=e.target.value; if (id==='pickBg') config.bgColor=e.target.value; applyThemeVariables(); renderInvitation(); saveAll(); }));
+      document.getElementById('saveCustomStyleBtn').addEventListener('click', () => { const ns = { id:'custom-'+Date.now(), name:`Oma stiil #${customStyles.length+1}`, primary:config.primaryColor, accent:config.accentColor, bg:config.bgColor, surface:config.surfaceColor, text:config.textColor, fontDisplay:config.fontDisplay, fontBody:config.fontBody }; customStyles.push(ns); config.styleId=ns.id; saveAll(); renderStylePresets(); showToast('Oma stiil salvestatud!'); });
+
+      document.getElementById('inp_namesLayout').addEventListener('change', e => { config.namesLayout = e.target.value; saveAll(); renderInvitation(); });
+      document.getElementById('inp_namesSize').addEventListener('input', e => { config.namesSize = Number(e.target.value); document.getElementById('namesSizeVal').textContent = config.namesSize; saveAll(); renderInvitation(); });
+      document.getElementById('resetHeroPosBtn').addEventListener('click', () => {
+        config.heroOffsets = { sub: { x: 0, y: 0 }, names: { x: 0, y: 0 }, date: { x: 0, y: 0 } };
+        config.elOffsets = {};
+        saveAll();
+        renderInvitation();
+        showToast('Kõik asukohad lähtestatud!');
+      });
+
+      ['name1','name2','date','heroImg','musicUrl','welcomeText','venueName','venueAddress','mapUrl','transportText','hotelsText','dresscodeText','adultsOnlyText','giftText','ibanRecipient','iban','organizerName','organizerPhone','organizerLink','chatLink','adminPin','sheetsWebhook'].forEach(k => {
+        const el = document.getElementById('inp_' + k); if (el) el.addEventListener('input', () => { config[k] = el.value; saveAll(); renderInvitation(); });
+      });
+      [0,1,2,3].forEach(i => document.getElementById('inp_dc'+i).addEventListener('input', e => { config.dresscodeColors[i] = e.target.value; saveAll(); renderInvitation(); }));
+      document.getElementById('addScheduleBtn').addEventListener('click', () => { config.schedule.push({ time: '22:00', title: 'Õhtu lõpetamine' }); saveAll(); renderScheduleEditor(); renderInvitation(); });
+
+      /* Sticker Controls */
+      document.getElementById('uploadStickerInput').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { stickerLibrary.push(ev.target.result); saveAll(); renderStickerLibrary(); }; r.readAsDataURL(f); e.target.value = ''; });
+      const applyStickerSize = (val) => {
+        const st = config.placedStickers.find(x => x.id === selectedStickerId); if (!st) return;
+        st.width = Math.max(16, Math.min(900, Number(val) || 120));
+        document.getElementById('stSizeRange').value = Math.min(600, st.width);
+        document.getElementById('stSizeNum').value = st.width;
+        document.getElementById('stSizeVal').textContent = st.width;
+        saveAll(); renderStickersOnPreview(); renderStickerLayers();
+      };
+      const applyStickerRot = (val) => {
+        const st = config.placedStickers.find(x => x.id === selectedStickerId); if (!st) return;
+        st.rotate = Math.max(-360, Math.min(360, Number(val) || 0));
+        document.getElementById('stRotRange').value = Math.max(-180, Math.min(180, st.rotate));
+        document.getElementById('stRotNum').value = st.rotate;
+        document.getElementById('stRotVal').textContent = st.rotate;
+        saveAll(); renderStickersOnPreview(); renderStickerLayers();
+      };
+      document.getElementById('stSizeRange').addEventListener('input', e => applyStickerSize(e.target.value));
+      document.getElementById('stSizeNum').addEventListener('input', e => applyStickerSize(e.target.value));
+      document.getElementById('stRotRange').addEventListener('input', e => applyStickerRot(e.target.value));
+      document.getElementById('stRotNum').addEventListener('input', e => applyStickerRot(e.target.value));
+      document.getElementById('stOpacityRange').addEventListener('input', e => {
+        const st = config.placedStickers.find(x => x.id === selectedStickerId); if (!st) return;
+        st.opacity = Number(e.target.value);
+        document.getElementById('stOpacityVal').textContent = st.opacity;
+        saveAll(); renderStickersOnPreview();
+      });
+      document.getElementById('stLayerSelect').addEventListener('change', e => {
+        const st = config.placedStickers.find(x => x.id === selectedStickerId); if (!st) return;
+        st.layer = e.target.value;
+        saveAll(); renderStickersOnPreview(); renderStickerLayers();
+      });
+      document.getElementById('stBringForwardBtn').addEventListener('click', () => { if (selectedStickerId) moveStickerOrder(selectedStickerId, 1); });
+      document.getElementById('stSendBackwardBtn').addEventListener('click', () => { if (selectedStickerId) moveStickerOrder(selectedStickerId, -1); });
+      document.getElementById('stDuplicateBtn').addEventListener('click', () => {
+        const st = config.placedStickers.find(x => x.id === selectedStickerId); if (!st) return;
+        const copy = Object.assign({}, st, {
+          id: 'st-' + Date.now(),
+          label: (st.label || 'Stikker') + ' (koopia)',
+          x: Math.min(95, st.x + 5),
+          y: Math.min(95, st.y + 3),
+          z: config.placedStickers.reduce((m, s) => Math.max(m, s.z || 0), 0) + 1
+        });
+        config.placedStickers.push(copy);
+        selectedStickerId = copy.id;
+        saveAll(); renderStickersOnPreview(); updateSelectedStickerPanel(); renderStickerLayers();
+      });
+      document.getElementById('stFlipBtn').addEventListener('click', () => {
+        const st = config.placedStickers.find(x => x.id === selectedStickerId); if (!st) return;
+        st.flipX = !st.flipX;
+        saveAll(); renderStickersOnPreview();
+      });
+      document.getElementById('deleteSelectedStickerBtn').addEventListener('click', () => {
+        config.placedStickers = config.placedStickers.filter(x => x.id !== selectedStickerId);
+        selectedStickerId = null;
+        saveAll(); renderStickersOnPreview(); updateSelectedStickerPanel(); renderStickerLayers();
+      });
+
+      document.getElementById('addSpacerBtn').addEventListener('click', () => { config.spacers.push({ id: 'sp-' + Date.now(), height: 90 }); saveAll(); renderSpacersEditor(); renderInvitation(); });
+
+      /* Templates & Standalone Studio Export */
+      document.getElementById('saveTemplateBtn').addEventListener('click', () => {
+        const inp = document.getElementById('inp_templateName');
+        saveCurrentAsTemplate(inp.value);
+        inp.value = '';
+      });
+      document.getElementById('quickSaveTemplateBtn').addEventListener('click', () => saveCurrentAsTemplate(''));
+      document.getElementById('downloadStandaloneStudioBtn').addEventListener('click', downloadStandaloneStudio);
+      document.getElementById('exportProjectJsonBtn').addEventListener('click', () => {
+        const data = { config, customStyles, stickerLibrary, rsvps, savedTemplates };
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+        a.download = `kutse-projekt-${config.name1}-${config.name2}.json`.toLowerCase().replace(/\s+/g, '-');
+        a.click();
+        showToast('Projekt (.json) eksporditud!');
+      });
+      document.getElementById('importProjectJsonInput').addEventListener('change', e => {
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = ev => {
+          try {
+            const data = JSON.parse(ev.target.result);
+            if (data.config) config = data.config;
+            if (Array.isArray(data.customStyles)) customStyles = data.customStyles;
+            if (Array.isArray(data.stickerLibrary)) stickerLibrary = data.stickerLibrary;
+            if (Array.isArray(data.rsvps)) rsvps = data.rsvps;
+            if (Array.isArray(data.savedTemplates)) savedTemplates = data.savedTemplates;
+            saveAll();
+            applyThemeVariables(); renderStylePresets(); syncColorPickers(); renderBlocksTab(); syncTextInputs();
+            renderStickerLibrary(); renderStickerLayers(); renderSpacersEditor(); renderTemplatesList(); updateMainViewVisibility();
+            showToast('Projekt imporditud!');
+          } catch (err) { showToast('Vigane JSON fail!'); }
+        };
+        r.readAsText(f);
+        e.target.value = '';
+      });
+
+      const frame = document.getElementById('previewFrame'), mBtn = document.getElementById('btnViewMobile'), dBtn = document.getElementById('btnViewDesktop');
+      mBtn.addEventListener('click', () => { frame.classList.remove('desktop'); mBtn.classList.add('active'); dBtn.classList.remove('active'); });
+      dBtn.addEventListener('click', () => { frame.classList.add('desktop'); dBtn.classList.add('active'); mBtn.classList.remove('active'); });
+      document.getElementById('toggleDashboardBtn').addEventListener('click', () => { showDashboard = !showDashboard; updateMainViewVisibility(); });
+      document.getElementById('resetDemoBtn').addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEY_CONFIG); localStorage.removeItem(STORAGE_KEY_RSVPS);
+        config = getDefaultConfig(); rsvps = DEFAULT_RSVPS.slice();
+        applyThemeVariables(); renderStylePresets(); syncColorPickers(); renderBlocksTab(); syncTextInputs(); renderStickerLayers(); renderSpacersEditor(); updateMainViewVisibility();
+        showToast('Demo taastatud!');
+      });
+
+      document.getElementById('copyGuestLinkBtn').addEventListener('click', async () => {
+        if (!currentInvitationSlug) await saveInvitationToCloud();
+        if (!currentInvitationSlug) return;
+        const base = window.location.href.split('?')[0].split('#')[0];
+        copyText(`${base}?invite=${encodeURIComponent(currentInvitationSlug)}`, 'Külalise pilvelink kopeeritud!');
+      });
+      document.getElementById('copyClientLinkBtn').addEventListener('click', async () => {
+        if (!currentInvitationSlug) await saveInvitationToCloud();
+        if (!currentInvitationSlug) return;
+        const base = window.location.href.split('?')[0].split('#')[0];
+        copyText(`${base}?client=${encodeURIComponent(currentInvitationSlug)}`, 'Kliendi pilvelink kopeeritud!');
+      });
+
+      // Cloud Toolbar Buttons
+      document.getElementById('saveToCloudBtn').addEventListener('click', () => saveInvitationToCloud());
+      document.getElementById('openClientsBtn').addEventListener('click', () => {
+        document.getElementById('clientsModalBackdrop').classList.add('open');
+        renderClientsModal();
+      });
+      document.getElementById('closeClientsModalBtn').addEventListener('click', () => {
+        document.getElementById('clientsModalBackdrop').classList.remove('open');
+      });
+      document.getElementById('createNewClientBtn').addEventListener('click', async () => {
+        const title = document.getElementById('newClientTitle').value.trim();
+        const slug = document.getElementById('newClientSlug').value.trim() || slugify(title);
+        const pin = document.getElementById('newClientPin').value.trim() || '2028';
+        if (!title) { showToast('Sisesta kliendi nimi!'); return; }
+        currentInvitationId = null;
+        currentInvitationSlug = slug;
+        config.adminPin = pin;
+        await saveInvitationToCloud(title, slug, pin);
+        document.getElementById('newClientTitle').value = '';
+        document.getElementById('newClientSlug').value = '';
+        renderClientsModal();
+      });
+      document.getElementById('downloadCleanHtmlBtn').addEventListener('click', () => {
+        const clone = document.documentElement.cloneNode(true);
+        const sb = clone.querySelector('#sidebar'), tb = clone.querySelector('#mainToolbar'), di = clone.querySelector('#detailInspector');
+        if (sb) sb.remove(); if (tb) tb.remove(); if (di) di.remove();
+        const sc = document.createElement('script'); sc.textContent = `window.location.hash='#data=${btoa(unescape(encodeURIComponent(JSON.stringify(config))))}';`; clone.querySelector('head').appendChild(sc);
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['<!DOCTYPE html>\n' + clone.outerHTML], { type: 'text/html;charset=utf-8' })); a.download = `kutse-${config.name1}-${config.name2}.html`.toLowerCase(); a.click();
+      });
+    }
+
+    // Load cloud data on startup
+    (async () => {
+      if (currentInvitationSlug) {
+        await openCloudInvitationBySlug(currentInvitationSlug, mode === 'admin');
+      }
+      if (mode === 'builder') {
+        await loadCloudClients();
+      }
+    })();
+  </script>
+</body>
+</html>
