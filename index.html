@@ -495,6 +495,92 @@
       background: #fff;
     }
 
+
+    /* ====== V7 ENHANCEMENTS: Gap Table, Text Layers, Text Shadow, Custom Photos, Triangle Play ====== */
+    .gap-table-row {
+      display: grid;
+      grid-template-columns: 1fr 56px;
+      gap: 6px;
+      align-items: center;
+      padding: 5px 0;
+      border-bottom: 1px dashed #e5dfd5;
+      font-size: 11px;
+    }
+    .gap-table-row:last-child { border-bottom: none; }
+    .gap-table-row input[type="number"] {
+      width: 56px;
+      padding: 3px 5px;
+      border: 1px solid #d4cdc2;
+      border-radius: 6px;
+      font-size: 11px;
+      text-align: center;
+    }
+    .el-layer-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      text-align: left;
+      padding: 6px 8px;
+      margin-bottom: 4px;
+      background: #fff;
+      border: 1px solid #dfd8ce;
+      border-radius: 8px;
+      font-size: 11px;
+      cursor: pointer;
+      color: var(--ui-text);
+      transition: all 0.15s;
+    }
+    .el-layer-btn:hover { background: #f2f6fc; border-color: var(--ui-primary); }
+    .el-layer-btn.hidden-el { opacity: 0.55; text-decoration: line-through; }
+
+    /* Minimalist Triangle Play Button */
+    .inv-play-triangle-wrap {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      padding: 6px 12px;
+      background: transparent;
+      border: none;
+    }
+    .inv-play-triangle-btn {
+      background: transparent;
+      border: none;
+      padding: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.18s;
+    }
+    .inv-play-triangle-btn:hover { transform: scale(1.12); }
+
+    /* Custom Crop-able Photos */
+    .placed-photo {
+      position: absolute;
+      transform-origin: center;
+      user-select: none;
+      touch-action: none;
+      pointer-events: none;
+    }
+    body.mode-builder .placed-photo {
+      pointer-events: auto;
+      cursor: move;
+    }
+    .placed-photo.selected {
+      outline: 2px dashed var(--ui-primary);
+      outline-offset: 3px;
+    }
+    .placed-photo img {
+      display: block;
+      width: 100%;
+      height: auto;
+      pointer-events: none;
+    }
+
   </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -594,6 +680,11 @@
             </p>
             <div id="blocksListContainer"></div>
           </div>
+          <div class="card">
+            <h2 class="card-title">Промежутки между блоками (px)</h2>
+            <p style="font-size:10.5px; color:var(--ui-muted); margin:0 0 8px;">Управляй высотой пустого пространства под каждым блоком прямо отсюда или тяни линию в предпросмотре.</p>
+            <div id="gapTableContainer"></div>
+          </div>
         </div>
 
         <!-- TAB 3: TEKSTID -->
@@ -625,6 +716,19 @@
             <div class="field"><label>Pulma kuupäev</label><input type="date" id="inp_date"></div>
             <div class="field"><label>Kaane taustapilt (URL)</label><input type="url" id="inp_heroImg"></div>
             <div class="field"><label>Spotify link või MP3 URL (muusikapleier)</label><input type="url" id="inp_musicUrl" placeholder="https://open.spotify.com/track/... või .mp3"></div>
+            <div class="row-2">
+              <div class="field">
+                <label>Вид кнопки музыки</label>
+                <select id="inp_musicStyle">
+                  <option value="default">Обычный (как сейчас)</option>
+                  <option value="triangle">Маленький треугольник Play</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Цвет треугольника</label>
+                <input type="color" id="inp_musicBtnColor" value="#244B8A" style="width:100%; height:34px; padding:2px; border:1px solid #d4cdc2; border-radius:8px; background:#fff;">
+              </div>
+            </div>
             <div class="field"><label>Tervitustekst</label><textarea rows="3" id="inp_welcomeText"></textarea></div>
           </div>
 
@@ -744,6 +848,44 @@
           </div>
 
           <div class="card">
+            <h2 class="card-title">Слои текстов и деталей</h2>
+            <p style="font-size:10.5px; color:var(--ui-muted); margin:0 0 8px;">Выбери любой текст, имя, дату или заголовок прямо отсюда — даже если сверху лежит стикер.</p>
+            <div id="textElementsLayersList" style="max-height:220px; overflow-y:auto;"></div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Мои фото (обрезка и поворот)</h2>
+            <label class="btn btn-primary btn-block btn-sm" style="cursor:pointer; margin-bottom:8px;">
+              + Добавить своё фото
+              <input type="file" id="uploadCustomPhotoInput" accept="image/*" hidden>
+            </label>
+            <div id="customPhotoEditorCard" style="display:none; background:#fff; border:1px solid #d4cdc2; border-radius:9px; padding:10px; margin-bottom:8px; font-size:11px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <strong style="color:var(--ui-primary);">Настройки фото</strong>
+                <button type="button" class="btn btn-danger btn-sm" id="delCustomPhotoBtn" style="padding:3px 7px;">Удалить</button>
+              </div>
+              <div class="di-row">
+                <div><label>Размер <span id="cpWidthVal">160</span>px</label><input type="range" id="cpWidth" min="30" max="600" value="160" style="width:100%;"></div>
+                <div><label>Поворот <span id="cpRotVal">0</span>°</label><input type="range" id="cpRot" min="-180" max="180" value="0" style="width:100%;"></div>
+              </div>
+              <div class="di-row">
+                <div><label>Скругление <span id="cpRadVal">0</span>px</label><input type="range" id="cpRad" min="0" max="120" value="0" style="width:100%;"></div>
+                <div><label>Слой</label><select id="cpLayer" style="width:100%; padding:3px; border:1px solid #d4cdc2; border-radius:6px;"><option value="back">За текстом</option><option value="front">Перед текстом</option></select></div>
+              </div>
+              <div style="font-size:10px; font-weight:700; color:var(--ui-muted); margin-top:6px;">Обрезка (Crop %):</div>
+              <div class="di-row">
+                <div><label>Сверху <span id="cpCropTVal">0</span>%</label><input type="range" id="cpCropT" min="0" max="45" value="0" style="width:100%;"></div>
+                <div><label>Снизу <span id="cpCropBVal">0</span>%</label><input type="range" id="cpCropB" min="0" max="45" value="0" style="width:100%;"></div>
+              </div>
+              <div class="di-row">
+                <div><label>Слева <span id="cpCropLVal">0</span>%</label><input type="range" id="cpCropL" min="0" max="45" value="0" style="width:100%;"></div>
+                <div><label>Справа <span id="cpCropRVal">0</span>%</label><input type="range" id="cpCropR" min="0" max="45" value="0" style="width:100%;"></div>
+              </div>
+            </div>
+            <div id="customPhotosList"></div>
+          </div>
+
+          <div class="card">
             <h2 class="card-title">Свободный текст (Text Box)</h2>
             <p style="font-size:10.5px; color:var(--ui-muted); margin:0 0 8px;">Добавь текстовое поле в любое место, перетаскивай, двойной клик — редактирование.</p>
             <button class="btn btn-primary btn-block btn-sm" id="addFreeTextBtn" type="button">+ Добавить текстовое поле</button>
@@ -844,9 +986,11 @@
       <div class="preview-scroll" id="previewScroll">
         <div class="preview-frame" id="previewFrame">
           <div id="heroBackdropLayer" style="position:absolute; top:0; left:0; right:0; z-index:0; pointer-events:none;"></div>
+          <div class="sticker-layer" id="photoLayerBack" style="z-index:4;"></div>
           <div class="sticker-layer" id="stickerLayerBack"></div>
           <div id="invitationContent"></div>
           <div id="freeTextLayer" style="position:absolute; inset:0; z-index:22; pointer-events:none;"></div>
+          <div class="sticker-layer" id="photoLayerFront" style="z-index:24;"></div>
           <div class="sticker-layer" id="stickerLayerFront"></div>
         </div>
         <div id="dashboardContainer" style="display:none; width:100%; justify-content:center;"></div>
@@ -890,6 +1034,21 @@
     <input type="range" id="diScale" min="50" max="200" value="100">
     <label>Поворот <span id="diRotVal">0°</span></label>
     <input type="range" id="diRot" min="-180" max="180" value="0">
+    <div style="border-top:1px dashed #e3dcd2; margin-top:6px; padding-top:6px;">
+      <label style="justify-content:flex-start; gap:6px; cursor:pointer; margin-top:0;">
+        <input type="checkbox" id="diShadowOn"> <span>Тень текста</span>
+      </label>
+      <div class="di-row">
+        <div>
+          <label>Размытие <span id="diShadowBlurVal">6px</span></label>
+          <input type="range" id="diShadowBlur" min="0" max="28" value="6">
+        </div>
+        <div>
+          <label>Цвет тени</label>
+          <input type="color" id="diShadowColor" value="#000000">
+        </div>
+      </div>
+    </div>
     <div class="di-row" style="margin-top:8px;">
       <button type="button" class="btn btn-outline btn-sm" id="diReset">Сброс</button>
       <button type="button" class="btn btn-danger btn-sm" id="diDelete">Удалить</button>
@@ -1199,6 +1358,9 @@
         freeTexts: [],
         hiddenElements: [],
         hideTimelineLine: false,
+        musicStyle: 'default',
+        musicBtnColor: '#244B8A',
+        customPhotos: [],
         blockOrder: BLOCK_DEFS.map(b => b.id),
         enabledBlocks: { hero: true, music: true, welcome: true, countdown: true, calendar: true, schedule: true, venue: true, transport: true, hotels: true, dresscode: true, adultsOnly: true, gifts: true, organizer: true, chat: true, gallery: true, rsvp: true },
         blockStyles: { venue: 'wave', rsvp: 'none', adultsOnly: 'shadow', gifts: 'lines' },
@@ -1264,6 +1426,9 @@
     if (!Array.isArray(config.freeTexts)) config.freeTexts = [];
     if (!Array.isArray(config.hiddenElements)) config.hiddenElements = [];
     if (config.hideTimelineLine === undefined) config.hideTimelineLine = false;
+    if (!config.musicStyle) config.musicStyle = 'default';
+    if (!config.musicBtnColor) config.musicBtnColor = config.primaryColor || '#244B8A';
+    if (!Array.isArray(config.customPhotos)) config.customPhotos = [];
 
     if (!config.blockStyles) config.blockStyles = { venue: 'wave', rsvp: 'none' };
     if (!config.heroOffsets) config.heroOffsets = { sub: { x: 0, y: 0 }, names: { x: 0, y: 0 }, date: { x: 0, y: 0 } };
@@ -1636,6 +1801,48 @@
             ft.text = el.innerText;
             saveAll();
             renderFreeTextList();
+
+      const ms = document.getElementById('inp_musicStyle');
+      if (ms) { ms.value = config.musicStyle || 'default'; ms.addEventListener('change', () => { config.musicStyle = ms.value; saveAll(); renderInvitation(); }); }
+      const mc = document.getElementById('inp_musicBtnColor');
+      if (mc) { mc.value = config.musicBtnColor || config.primaryColor || '#244B8A'; mc.addEventListener('input', () => { config.musicBtnColor = mc.value; saveAll(); renderInvitation(); }); }
+
+      renderCustomPhotosList();
+      const upCp = document.getElementById('uploadCustomPhotoInput');
+      if (upCp) upCp.addEventListener('change', e => {
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = ev => {
+          if (!Array.isArray(config.customPhotos)) config.customPhotos = [];
+          const p = { id: 'cp-' + Date.now(), src: ev.target.result, x: 50, y: 28, width: 160, rot: 0, rad: 0, layer: 'back', cropT: 0, cropB: 0, cropL: 0, cropR: 0 };
+          config.customPhotos.push(p);
+          selectedCustomPhotoId = p.id;
+          saveAll(); renderCustomPhotosList(); updateCustomPhotoEditor(); renderCustomPhotosOnPreview();
+        };
+        r.readAsDataURL(f);
+        e.target.value = '';
+      });
+      [['cpWidth','width','cpWidthVal'],['cpRot','rot','cpRotVal'],['cpRad','rad','cpRadVal'],['cpCropT','cropT','cpCropTVal'],['cpCropB','cropB','cpCropBVal'],['cpCropL','cropL','cpCropLVal'],['cpCropR','cropR','cpCropRVal']].forEach(([id, prop, lbl]) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', () => {
+          const p = (config.customPhotos || []).find(x => x.id === selectedCustomPhotoId); if (!p) return;
+          p[prop] = Number(el.value);
+          const l = document.getElementById(lbl); if (l) l.textContent = p[prop];
+          saveAll(); renderCustomPhotosOnPreview();
+        });
+      });
+      const cpLayer = document.getElementById('cpLayer');
+      if (cpLayer) cpLayer.addEventListener('change', () => {
+        const p = (config.customPhotos || []).find(x => x.id === selectedCustomPhotoId); if (!p) return;
+        p.layer = cpLayer.value; saveAll(); renderCustomPhotosList(); renderCustomPhotosOnPreview();
+      });
+      const delCp = document.getElementById('delCustomPhotoBtn');
+      if (delCp) delCp.addEventListener('click', () => {
+        config.customPhotos = (config.customPhotos || []).filter(x => x.id !== selectedCustomPhotoId);
+        selectedCustomPhotoId = null;
+        saveAll(); renderCustomPhotosList(); updateCustomPhotoEditor(); renderCustomPhotosOnPreview();
+      });
+
           };
           el.addEventListener('blur', done, { once: true });
         });
@@ -1738,6 +1945,139 @@
         handle.addEventListener('mousedown', e => { e.preventDefault(); startResize(e.clientY); });
         handle.addEventListener('touchstart', e => { if (e.touches[0]) startResize(e.touches[0].clientY); }, { passive: true });
       });
+    }
+
+
+    /* ====== V7 FUNCTIONS: Gap Table, Custom Photos, Text Layers ====== */
+    function renderGapTable() {
+      const box = document.getElementById('gapTableContainer');
+      if (!box) return;
+      if (!config.blockGaps) config.blockGaps = {};
+      const enabled = config.blockOrder.filter(id => config.enabledBlocks[id]);
+      box.innerHTML = enabled.map(id => {
+        const def = BLOCK_DEFS.find(b => b.id === id);
+        const val = Number(config.blockGaps[id] || 0);
+        return `<div class="gap-table-row">
+          <span>${esc(def ? def.label : id)}</span>
+          <input type="number" min="0" max="260" value="${val}" data-gap-inp="${id}">
+        </div>`;
+      }).join('');
+      box.querySelectorAll('[data-gap-inp]').forEach(inp => inp.addEventListener('input', () => {
+        config.blockGaps[inp.dataset.gapInp] = Math.max(0, Math.min(260, Number(inp.value) || 0));
+        saveAll();
+        renderInvitation();
+      }));
+    }
+
+    let selectedCustomPhotoId = null;
+    function renderCustomPhotosOnPreview() {
+      const back = document.getElementById('photoLayerBack');
+      const front = document.getElementById('photoLayerFront');
+      if (!back || !front) return;
+      if (!Array.isArray(config.customPhotos)) config.customPhotos = [];
+      const makeHtml = p => {
+        const clip = `inset(${p.cropT || 0}% ${p.cropR || 0}% ${p.cropB || 0}% ${p.cropL || 0}%)`;
+        return `<div class="placed-photo ${mode === 'builder' && selectedCustomPhotoId === p.id ? 'selected' : ''}"
+          data-cp-id="${p.id}"
+          style="left:${p.x}%; top:${p.y}%; width:${p.width || 160}px; transform:translate(-50%,-50%) rotate(${p.rot || 0}deg);">
+          <img src="${p.src}" draggable="false" style="clip-path:${clip}; border-radius:${p.rad || 0}px;">
+        </div>`;
+      };
+      back.innerHTML = config.customPhotos.filter(p => p.layer === 'back').map(makeHtml).join('');
+      front.innerHTML = config.customPhotos.filter(p => p.layer !== 'back').map(makeHtml).join('');
+
+      if (mode !== 'builder') return;
+      const frame = document.getElementById('previewFrame');
+      document.querySelectorAll('.placed-photo').forEach(el => {
+        const p = config.customPhotos.find(x => x.id === el.dataset.cpId);
+        if (!p) return;
+        const startDrag = (cx, cy) => {
+          selectedCustomPhotoId = p.id;
+          updateCustomPhotoEditor();
+          renderCustomPhotosOnPreview();
+          const rect = frame.getBoundingClientRect();
+          const move = (mx, my) => {
+            p.x = Math.round(Math.max(0, Math.min(100, ((mx - rect.left) / rect.width) * 100)) * 10) / 10;
+            p.y = Math.round(Math.max(0, Math.min(100, ((my - rect.top) / rect.height) * 100)) * 10) / 10;
+            el.style.left = p.x + '%'; el.style.top = p.y + '%';
+          };
+          const onM = e => move(e.clientX, e.clientY);
+          const onT = e => { if (e.touches[0]) move(e.touches[0].clientX, e.touches[0].clientY); };
+          const stop = () => {
+            window.removeEventListener('mousemove', onM); window.removeEventListener('mouseup', stop);
+            window.removeEventListener('touchmove', onT); window.removeEventListener('touchend', stop);
+            saveAll();
+          };
+          window.addEventListener('mousemove', onM); window.addEventListener('mouseup', stop);
+          window.addEventListener('touchmove', onT, { passive: true }); window.addEventListener('touchend', stop);
+        };
+        el.addEventListener('mousedown', e => { e.preventDefault(); e.stopPropagation(); startDrag(e.clientX, e.clientY); });
+        el.addEventListener('touchstart', e => { if (e.touches[0]) { e.stopPropagation(); startDrag(e.touches[0].clientX, e.touches[0].clientY); } }, { passive: true });
+      });
+    }
+
+    function updateCustomPhotoEditor() {
+      const card = document.getElementById('customPhotoEditorCard');
+      if (!card) return;
+      const p = (config.customPhotos || []).find(x => x.id === selectedCustomPhotoId);
+      if (!p) { card.style.display = 'none'; return; }
+      card.style.display = 'block';
+      const set = (id, val, lbl) => { const el = document.getElementById(id); if (el) el.value = val; const l = document.getElementById(lbl); if (l) l.textContent = val; };
+      set('cpWidth', p.width || 160, 'cpWidthVal');
+      set('cpRot', p.rot || 0, 'cpRotVal');
+      set('cpRad', p.rad || 0, 'cpRadVal');
+      set('cpCropT', p.cropT || 0, 'cpCropTVal');
+      set('cpCropB', p.cropB || 0, 'cpCropBVal');
+      set('cpCropL', p.cropL || 0, 'cpCropLVal');
+      set('cpCropR', p.cropR || 0, 'cpCropRVal');
+      const lyr = document.getElementById('cpLayer'); if (lyr) lyr.value = p.layer || 'back';
+    }
+
+    function renderCustomPhotosList() {
+      const box = document.getElementById('customPhotosList');
+      if (!box) return;
+      if (!Array.isArray(config.customPhotos) || !config.customPhotos.length) {
+        box.innerHTML = `<p style="font-size:10.5px; color:var(--ui-muted); margin:0; text-align:center;">Пока нет загруженных фото.</p>`;
+        return;
+      }
+      box.innerHTML = config.customPhotos.map((p, i) => `
+        <div class="layer-item ${selectedCustomPhotoId === p.id ? 'active' : ''}" data-cp-sel="${p.id}">
+          <div class="layer-thumb"><img src="${p.src}" alt="" style="width:100%;height:100%;object-fit:cover;"></div>
+          <div class="layer-info">
+            <div class="layer-name">Фото #${i + 1}</div>
+            <div class="layer-meta">${p.layer === 'back' ? 'За текстом' : 'Перед текстом'} • ${p.width}px</div>
+          </div>
+        </div>`).join('');
+      box.querySelectorAll('[data-cp-sel]').forEach(el => el.addEventListener('click', () => {
+        selectedCustomPhotoId = el.dataset.cpSel;
+        updateCustomPhotoEditor();
+        renderCustomPhotosList();
+        renderCustomPhotosOnPreview();
+      }));
+    }
+
+    function renderTextElementsLayers() {
+      const box = document.getElementById('textElementsLayersList');
+      if (!box || mode !== 'builder') return;
+      const items = [...document.querySelectorAll('[data-drag-key], [data-hero-drag]')];
+      if (!items.length) {
+        box.innerHTML = `<p style="font-size:10.5px; color:var(--ui-muted); margin:0;">Нет доступных элементов.</p>`;
+        return;
+      }
+      box.innerHTML = items.map((el, i) => {
+        const key = el.dataset.dragKey || ('hero_' + el.dataset.heroDrag);
+        const raw = (el.textContent || '').replace(/\s+/g, ' ').trim();
+        const label = raw ? raw.slice(0, 26) : (el.className || el.tagName).toString().slice(0, 22);
+        const isHidden = Array.isArray(config.hiddenElements) && config.hiddenElements.includes(key);
+        return `<button type="button" class="el-layer-btn ${isHidden ? 'hidden-el' : ''}" data-open-layer="${i}">
+          <span>${esc(label)}</span>
+          <span style="font-size:9.5px; color:var(--ui-muted);">${isHidden ? 'скрыт' : '✎'}</span>
+        </button>`;
+      }).join('');
+      box.querySelectorAll('[data-open-layer]').forEach(btn => btn.addEventListener('click', () => {
+        const el = items[Number(btn.dataset.openLayer)];
+        if (el && window._openElementInspector) window._openElementInspector(el);
+      }));
     }
 
     function renderStickersOnPreview() {
@@ -1929,7 +2269,15 @@
             const isSpotify = url.includes('spotify.com');
             const isMp3 = url.endsWith('.mp3') || url.endsWith('.ogg') || url.endsWith('.wav');
             let mHtml = '';
-            if (isSpotify) {
+            if (config.musicStyle === 'triangle') {
+              const col = config.musicBtnColor || config.primaryColor || '#244B8A';
+              mHtml = `<div style="display:flex; justify-content:center; padding:6px 0;">
+                <button type="button" class="inv-play-triangle-btn" id="invMusicBtn" title="Play / Pause">
+                  <svg id="invPlayTriSvg" width="38" height="38" viewBox="0 0 36 36" fill="${esc(col)}"><polygon points="8,4 32,18 8,32"/></svg>
+                </button>
+                ${isMp3 ? `<audio id="invCustomAudio" src="${esc(url)}" loop></audio>` : ''}
+              </div>`;
+            } else if (isSpotify) {
               const embedUrl = url.replace('open.spotify.com/', 'open.spotify.com/embed/');
               mHtml = `<iframe style="border-radius:12px; border:none; width:100%; height:80px;" src="${esc(embedUrl)}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;
             } else if (isMp3) {
@@ -2040,10 +2388,13 @@
       config.spacers.forEach(sp => { html += `<div class="inv-spacer ${mode === 'builder' ? 'edit-mode' : ''}" style="height:${sp.height}px;">${mode === 'builder' ? `<span class="inv-spacer-badge">Tühi ruum ${sp.height}px</span>` : ''}</div>`; });
       html += `<footer style="padding:26px; text-align:center; font-family:'Inter',sans-serif; font-size:11px; color:var(--inv-muted); letter-spacing:0.12em; text-transform:uppercase;">${esc(config.name1)} &amp; ${esc(config.name2)} • ${dd}.${mm}.${yyyy}</footer>`;
       container.innerHTML = html;
+      renderCustomPhotosOnPreview();
       renderStickersOnPreview();
       renderFreeTextsOnPreview();
       bindBlockGapHandles();
       bindInvitationInteractiveEvents();
+      renderTextElementsLayers();
+      renderGapTable();
       updateCountdown();
     }
 
@@ -2141,6 +2492,8 @@
           if (st.font) el.style.fontFamily = st.font;
           if (st.fontSize) el.style.fontSize = st.fontSize + 'px';
           if (st.color) el.style.color = st.color;
+          if (st.shadowOn) el.style.textShadow = `0 2px ${st.shadowBlur || 6}px ${st.shadowColor || '#000000'}`;
+          else if (st.shadowOn === false) el.style.textShadow = 'none';
         };
 
         const openInspector = (key, el, label) => {
@@ -2155,6 +2508,9 @@
           if (diFont) diFont.value = st.font || '';
           if (diFontSize) { diFontSize.value = st.fontSize || 18; document.getElementById('diFontSizeVal').textContent = st.fontSize ? st.fontSize + 'px' : '—'; }
           if (diColor && st.color) diColor.value = st.color;
+          const dso = document.getElementById('diShadowOn'); if (dso) dso.checked = !!st.shadowOn;
+          const dsb = document.getElementById('diShadowBlur'); if (dsb) { dsb.value = st.shadowBlur ?? 6; document.getElementById('diShadowBlurVal').textContent = (st.shadowBlur ?? 6) + 'px'; }
+          const dsc = document.getElementById('diShadowColor'); if (dsc && st.shadowColor) dsc.value = st.shadowColor;
           inspector.classList.add('show');
         };
 
@@ -2169,8 +2525,12 @@
             rot: Number(diRot.value),
             font: diFont ? diFont.value : prev.font,
             fontSize: diFontSize ? Number(diFontSize.value) : prev.fontSize,
-            color: diColor ? diColor.value : prev.color
+            color: diColor ? diColor.value : prev.color,
+            shadowOn: document.getElementById('diShadowOn') ? document.getElementById('diShadowOn').checked : prev.shadowOn,
+            shadowBlur: document.getElementById('diShadowBlur') ? Number(document.getElementById('diShadowBlur').value) : prev.shadowBlur,
+            shadowColor: document.getElementById('diShadowColor') ? document.getElementById('diShadowColor').value : prev.shadowColor
           });
+          if (document.getElementById('diShadowBlurVal')) document.getElementById('diShadowBlurVal').textContent = (st.shadowBlur ?? 6) + 'px';
           config.elOffsets[activeKey] = st;
           document.getElementById('diXVal').textContent = st.x + 'px';
           document.getElementById('diYVal').textContent = st.y + 'px';
@@ -2180,7 +2540,8 @@
           applyTransform(activeEl, st);
           saveAll();
         };
-        [diX, diY, diScale, diRot, diFont, diFontSize, diColor].filter(Boolean).forEach(inp => inp.oninput = syncFromInspector);
+        [diX, diY, diScale, diRot, diFont, diFontSize, diColor, document.getElementById('diShadowOn'), document.getElementById('diShadowBlur'), document.getElementById('diShadowColor')].filter(Boolean).forEach(inp => { inp.oninput = syncFromInspector; inp.onchange = syncFromInspector; });
+        window._openElementInspector = (el) => { const k = el.dataset.dragKey || ('hero_' + el.dataset.heroDrag); const lbl = (el.textContent || '').trim().slice(0, 20) || el.tagName; openInspector(k, el, lbl); };
         document.getElementById('diReset').onclick = () => {
           if (!activeKey || !activeEl) return;
           delete config.elOffsets[activeKey];
