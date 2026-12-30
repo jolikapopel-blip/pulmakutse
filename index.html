@@ -496,24 +496,34 @@
     }
 
 
-    /* ====== V7 ENHANCEMENTS: Gap Table, Text Layers, Text Shadow, Custom Photos, Triangle Play ====== */
+    /* ====== V8 PRO ENHANCEMENTS ====== */
     .gap-table-row {
       display: grid;
-      grid-template-columns: 1fr 56px;
-      gap: 6px;
+      grid-template-columns: 1fr 64px;
+      gap: 8px;
       align-items: center;
-      padding: 5px 0;
+      padding: 6px 0;
       border-bottom: 1px dashed #e5dfd5;
       font-size: 11px;
     }
     .gap-table-row:last-child { border-bottom: none; }
     .gap-table-row input[type="number"] {
-      width: 56px;
-      padding: 3px 5px;
+      width: 64px;
+      padding: 4px 6px;
       border: 1px solid #d4cdc2;
-      border-radius: 6px;
+      border-radius: 7px;
       font-size: 11px;
       text-align: center;
+      background: #fff;
+    }
+
+    /* Unified Canva-style Element Layers List */
+    .el-layer-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 4px;
+      align-items: center;
+      margin-bottom: 4px;
     }
     .el-layer-btn {
       display: flex;
@@ -521,8 +531,7 @@
       justify-content: space-between;
       width: 100%;
       text-align: left;
-      padding: 6px 8px;
-      margin-bottom: 4px;
+      padding: 7px 9px;
       background: #fff;
       border: 1px solid #dfd8ce;
       border-radius: 8px;
@@ -530,26 +539,31 @@
       cursor: pointer;
       color: var(--ui-text);
       transition: all 0.15s;
+      overflow: hidden;
     }
     .el-layer-btn:hover { background: #f2f6fc; border-color: var(--ui-primary); }
-    .el-layer-btn.hidden-el { opacity: 0.55; text-decoration: line-through; }
-
-    /* Minimalist Triangle Play Button */
-    .inv-play-triangle-wrap {
-      display: inline-flex;
-      flex-direction: column;
+    .el-layer-btn.active { border-color: var(--ui-primary); background: #edf3fc; font-weight: 600; }
+    .el-layer-btn.hidden-el { opacity: 0.52; text-decoration: line-through; }
+    .el-eye-btn {
+      width: 28px;
+      height: 28px;
+      border: 1px solid #dfd8ce;
+      background: #fff;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 12px;
+      display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      cursor: pointer;
-      padding: 6px 12px;
-      background: transparent;
-      border: none;
+      color: var(--ui-muted);
     }
+    .el-eye-btn:hover { border-color: var(--ui-primary); color: var(--ui-primary); }
+
+    /* Minimalist Triangle Play Button */
     .inv-play-triangle-btn {
       background: transparent;
       border: none;
-      padding: 8px;
+      padding: 10px 14px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -682,7 +696,7 @@
           </div>
           <div class="card">
             <h2 class="card-title">Промежутки между блоками (px)</h2>
-            <p style="font-size:10.5px; color:var(--ui-muted); margin:0 0 8px;">Управляй высотой пустого пространства под каждым блоком прямо отсюда или тяни линию в предпросмотре.</p>
+            <p style="font-size:10.5px; color:var(--ui-muted); margin:0 0 8px;">Управляй высотой отступа под каждым блоком прямо отсюда или тяни линию в предпросмотре.</p>
             <div id="gapTableContainer"></div>
           </div>
         </div>
@@ -849,8 +863,8 @@
 
           <div class="card">
             <h2 class="card-title">Слои текстов и деталей</h2>
-            <p style="font-size:10.5px; color:var(--ui-muted); margin:0 0 8px;">Выбери любой текст, имя, дату или заголовок прямо отсюда — даже если сверху лежит стикер.</p>
-            <div id="textElementsLayersList" style="max-height:220px; overflow-y:auto;"></div>
+            <p style="font-size:10.5px; color:var(--ui-muted); margin:0 0 8px;">Выбери любой текст, имя, дату или заголовок — даже если сверху лежит стикер. Глазик 👁 показывает или скрывает элемент.</p>
+            <div id="textElementsLayersList" style="max-height:240px; overflow-y:auto;"></div>
           </div>
 
           <div class="card">
@@ -1801,48 +1815,6 @@
             ft.text = el.innerText;
             saveAll();
             renderFreeTextList();
-
-      const ms = document.getElementById('inp_musicStyle');
-      if (ms) { ms.value = config.musicStyle || 'default'; ms.addEventListener('change', () => { config.musicStyle = ms.value; saveAll(); renderInvitation(); }); }
-      const mc = document.getElementById('inp_musicBtnColor');
-      if (mc) { mc.value = config.musicBtnColor || config.primaryColor || '#244B8A'; mc.addEventListener('input', () => { config.musicBtnColor = mc.value; saveAll(); renderInvitation(); }); }
-
-      renderCustomPhotosList();
-      const upCp = document.getElementById('uploadCustomPhotoInput');
-      if (upCp) upCp.addEventListener('change', e => {
-        const f = e.target.files[0]; if (!f) return;
-        const r = new FileReader();
-        r.onload = ev => {
-          if (!Array.isArray(config.customPhotos)) config.customPhotos = [];
-          const p = { id: 'cp-' + Date.now(), src: ev.target.result, x: 50, y: 28, width: 160, rot: 0, rad: 0, layer: 'back', cropT: 0, cropB: 0, cropL: 0, cropR: 0 };
-          config.customPhotos.push(p);
-          selectedCustomPhotoId = p.id;
-          saveAll(); renderCustomPhotosList(); updateCustomPhotoEditor(); renderCustomPhotosOnPreview();
-        };
-        r.readAsDataURL(f);
-        e.target.value = '';
-      });
-      [['cpWidth','width','cpWidthVal'],['cpRot','rot','cpRotVal'],['cpRad','rad','cpRadVal'],['cpCropT','cropT','cpCropTVal'],['cpCropB','cropB','cpCropBVal'],['cpCropL','cropL','cpCropLVal'],['cpCropR','cropR','cpCropRVal']].forEach(([id, prop, lbl]) => {
-        const el = document.getElementById(id);
-        if (el) el.addEventListener('input', () => {
-          const p = (config.customPhotos || []).find(x => x.id === selectedCustomPhotoId); if (!p) return;
-          p[prop] = Number(el.value);
-          const l = document.getElementById(lbl); if (l) l.textContent = p[prop];
-          saveAll(); renderCustomPhotosOnPreview();
-        });
-      });
-      const cpLayer = document.getElementById('cpLayer');
-      if (cpLayer) cpLayer.addEventListener('change', () => {
-        const p = (config.customPhotos || []).find(x => x.id === selectedCustomPhotoId); if (!p) return;
-        p.layer = cpLayer.value; saveAll(); renderCustomPhotosList(); renderCustomPhotosOnPreview();
-      });
-      const delCp = document.getElementById('delCustomPhotoBtn');
-      if (delCp) delCp.addEventListener('click', () => {
-        config.customPhotos = (config.customPhotos || []).filter(x => x.id !== selectedCustomPhotoId);
-        selectedCustomPhotoId = null;
-        saveAll(); renderCustomPhotosList(); updateCustomPhotoEditor(); renderCustomPhotosOnPreview();
-      });
-
           };
           el.addEventListener('blur', done, { once: true });
         });
@@ -1948,7 +1920,7 @@
     }
 
 
-    /* ====== V7 FUNCTIONS: Gap Table, Custom Photos, Text Layers ====== */
+    /* ====== V8 PRO FUNCTIONS: Gap Table, Custom Photos, Unified Text Layers ====== */
     function renderGapTable() {
       const box = document.getElementById('gapTableContainer');
       if (!box) return;
@@ -1964,8 +1936,14 @@
       }).join('');
       box.querySelectorAll('[data-gap-inp]').forEach(inp => inp.addEventListener('input', () => {
         config.blockGaps[inp.dataset.gapInp] = Math.max(0, Math.min(260, Number(inp.value) || 0));
-        saveAll();
-        renderInvitation();
+        persistLocal();
+        const handle = document.querySelector(`.blk-gap-handle[data-gap-for="${inp.dataset.gapInp}"]`);
+        if (handle) {
+          const h = config.blockGaps[inp.dataset.gapInp];
+          handle.style.height = Math.max(10, h) + 'px';
+          const pill = handle.querySelector('.blk-gap-pill');
+          if (pill) pill.textContent = h > 0 ? '+' + h + 'px' : '0px';
+        }
       }));
     }
 
@@ -2059,24 +2037,39 @@
     function renderTextElementsLayers() {
       const box = document.getElementById('textElementsLayersList');
       if (!box || mode !== 'builder') return;
-      const items = [...document.querySelectorAll('[data-drag-key], [data-hero-drag]')];
+      const items = [...document.querySelectorAll('[data-hero-drag], [data-drag-key]')];
       if (!items.length) {
         box.innerHTML = `<p style="font-size:10.5px; color:var(--ui-muted); margin:0;">Нет доступных элементов.</p>`;
         return;
       }
       box.innerHTML = items.map((el, i) => {
-        const key = el.dataset.dragKey || ('hero_' + el.dataset.heroDrag);
+        const key = el.dataset.heroDrag ? ('hero_' + el.dataset.heroDrag) : el.dataset.dragKey;
         const raw = (el.textContent || '').replace(/\s+/g, ' ').trim();
         const label = raw ? raw.slice(0, 26) : (el.className || el.tagName).toString().slice(0, 22);
         const isHidden = Array.isArray(config.hiddenElements) && config.hiddenElements.includes(key);
-        return `<button type="button" class="el-layer-btn ${isHidden ? 'hidden-el' : ''}" data-open-layer="${i}">
-          <span>${esc(label)}</span>
-          <span style="font-size:9.5px; color:var(--ui-muted);">${isHidden ? 'скрыт' : '✎'}</span>
-        </button>`;
+        return `<div class="el-layer-row">
+          <button type="button" class="el-layer-btn ${isHidden ? 'hidden-el' : ''}" data-open-layer="${i}">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(label)}</span>
+            <span style="font-size:9.5px; color:var(--ui-muted); margin-left:6px;">✎</span>
+          </button>
+          <button type="button" class="el-eye-btn" data-toggle-vis="${esc(key)}" title="Показать / скрыть">${isHidden ? '🙈' : '👁'}</button>
+        </div>`;
       }).join('');
+
       box.querySelectorAll('[data-open-layer]').forEach(btn => btn.addEventListener('click', () => {
         const el = items[Number(btn.dataset.openLayer)];
         if (el && window._openElementInspector) window._openElementInspector(el);
+      }));
+      box.querySelectorAll('[data-toggle-vis]').forEach(btn => btn.addEventListener('click', () => {
+        const key = btn.dataset.toggleVis;
+        if (!Array.isArray(config.hiddenElements)) config.hiddenElements = [];
+        if (config.hiddenElements.includes(key)) {
+          config.hiddenElements = config.hiddenElements.filter(k => k !== key);
+        } else {
+          config.hiddenElements.push(key);
+        }
+        saveAll();
+        renderInvitation();
       }));
     }
 
@@ -2492,8 +2485,8 @@
           if (st.font) el.style.fontFamily = st.font;
           if (st.fontSize) el.style.fontSize = st.fontSize + 'px';
           if (st.color) el.style.color = st.color;
-          if (st.shadowOn) el.style.textShadow = `0 2px ${st.shadowBlur || 6}px ${st.shadowColor || '#000000'}`;
-          else if (st.shadowOn === false) el.style.textShadow = 'none';
+          if (st.shadowOn) el.style.textShadow = `0 2px ${st.shadowBlur ?? 6}px ${st.shadowColor || '#000000'}`;
+          else el.style.textShadow = '';
         };
 
         const openInspector = (key, el, label) => {
@@ -2541,7 +2534,16 @@
           saveAll();
         };
         [diX, diY, diScale, diRot, diFont, diFontSize, diColor, document.getElementById('diShadowOn'), document.getElementById('diShadowBlur'), document.getElementById('diShadowColor')].filter(Boolean).forEach(inp => { inp.oninput = syncFromInspector; inp.onchange = syncFromInspector; });
-        window._openElementInspector = (el) => { const k = el.dataset.dragKey || ('hero_' + el.dataset.heroDrag); const lbl = (el.textContent || '').trim().slice(0, 20) || el.tagName; openInspector(k, el, lbl); };
+        window._openElementInspector = (el) => {
+          const k = el.dataset.heroDrag ? ('hero_' + el.dataset.heroDrag) : el.dataset.dragKey;
+          const lbl = (el.textContent || '').trim().slice(0, 20) || el.tagName;
+          openInspector(k, el, lbl);
+        };
+        document.querySelectorAll('[data-hero-drag]').forEach(el => {
+          const k = 'hero_' + el.dataset.heroDrag;
+          if (Array.isArray(config.hiddenElements) && config.hiddenElements.includes(k)) el.classList.add('is-hidden-el');
+          if (config.elOffsets[k]) applyTransform(el, config.elOffsets[k]);
+        });
         document.getElementById('diReset').onclick = () => {
           if (!activeKey || !activeEl) return;
           delete config.elOffsets[activeKey];
@@ -2951,6 +2953,48 @@
       updateMainViewVisibility();
     } else {
       renderStylePresets(); syncColorPickers(); renderBlocksTab(); syncTextInputs(); renderStickerLibrary(); renderStickerLayers(); renderSpacersEditor(); renderTemplatesList();
+
+      const ms = document.getElementById('inp_musicStyle');
+      if (ms) { ms.value = config.musicStyle || 'default'; ms.addEventListener('change', () => { config.musicStyle = ms.value; saveAll(); renderInvitation(); }); }
+      const mc = document.getElementById('inp_musicBtnColor');
+      if (mc) { mc.value = config.musicBtnColor || config.primaryColor || '#244B8A'; mc.addEventListener('input', () => { config.musicBtnColor = mc.value; saveAll(); renderInvitation(); }); }
+
+      renderCustomPhotosList();
+      const upCp = document.getElementById('uploadCustomPhotoInput');
+      if (upCp) upCp.addEventListener('change', e => {
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = ev => {
+          if (!Array.isArray(config.customPhotos)) config.customPhotos = [];
+          const p = { id: 'cp-' + Date.now(), src: ev.target.result, x: 50, y: 28, width: 160, rot: 0, rad: 0, layer: 'back', cropT: 0, cropB: 0, cropL: 0, cropR: 0 };
+          config.customPhotos.push(p);
+          selectedCustomPhotoId = p.id;
+          saveAll(); renderCustomPhotosList(); updateCustomPhotoEditor(); renderCustomPhotosOnPreview();
+        };
+        r.readAsDataURL(f);
+        e.target.value = '';
+      });
+      [['cpWidth','width','cpWidthVal'],['cpRot','rot','cpRotVal'],['cpRad','rad','cpRadVal'],['cpCropT','cropT','cpCropTVal'],['cpCropB','cropB','cpCropBVal'],['cpCropL','cropL','cpCropLVal'],['cpCropR','cropR','cpCropRVal']].forEach(([id, prop, lbl]) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', () => {
+          const p = (config.customPhotos || []).find(x => x.id === selectedCustomPhotoId); if (!p) return;
+          p[prop] = Number(el.value);
+          const l = document.getElementById(lbl); if (l) l.textContent = p[prop];
+          saveAll(); renderCustomPhotosOnPreview();
+        });
+      });
+      const cpLayer = document.getElementById('cpLayer');
+      if (cpLayer) cpLayer.addEventListener('change', () => {
+        const p = (config.customPhotos || []).find(x => x.id === selectedCustomPhotoId); if (!p) return;
+        p.layer = cpLayer.value; saveAll(); renderCustomPhotosList(); renderCustomPhotosOnPreview();
+      });
+      const delCp = document.getElementById('delCustomPhotoBtn');
+      if (delCp) delCp.addEventListener('click', () => {
+        config.customPhotos = (config.customPhotos || []).filter(x => x.id !== selectedCustomPhotoId);
+        selectedCustomPhotoId = null;
+        saveAll(); renderCustomPhotosList(); updateCustomPhotoEditor(); renderCustomPhotosOnPreview();
+      });
+
       renderFreeTextList();
       pushHistory();
       const ttl = document.getElementById('toggleTimelineLine');
