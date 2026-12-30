@@ -147,8 +147,14 @@
 
     /* HERO + 10 EDGES + DRAGGABLE TEXT */
     .inv-hero { min-height: 500px; padding: 56px 26px 68px; display: flex; flex-direction: column; justify-content: flex-end; color: #fff; position: relative; background-color: var(--inv-primary); background-size: cover; background-position: center; }
-    .inv-hero-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0.38) 55%, var(--inv-primary) 100%); opacity: 0.88; }
+    .inv-hero-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0.38) 55%, var(--inv-primary) 100%); opacity: 0.88; transition: all 0.25s; }
     .hero-edge-fade .inv-hero-overlay { background: linear-gradient(to bottom, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.32) 52%, var(--inv-bg) 100%); opacity: 1; }
+    /* Kaane tausta / varju (shadow) režiimid */
+    .hero-bg-clean .inv-hero-overlay { background: none !important; opacity: 0 !important; display: none !important; }
+    .hero-bg-solid .inv-hero-overlay { background: none !important; opacity: 0 !important; display: none !important; }
+    .hero-bg-solid { background-image: none !important; background-color: var(--inv-hero-bg, var(--inv-primary)) !important; }
+    .hero-bg-dark .inv-hero-overlay { background: linear-gradient(to bottom, rgba(0,0,0,0.22) 0%, rgba(0,0,0,0.48) 55%, var(--inv-bg) 100%) !important; opacity: 1 !important; }
+    .hero-bg-light .inv-hero-overlay { background: linear-gradient(to bottom, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.45) 58%, var(--inv-bg) 100%) !important; opacity: 1 !important; }
     .hero-edge-fade .inv-hero-content { padding-bottom: 24px; }
     .hero-edge-arch { border-radius: 0 0 50% 50% / 0 0 14% 14%; }
     .hero-edge-torn { clip-path: polygon(0 0, 100% 0, 100% 93%, 93% 97%, 86% 92%, 78% 98%, 70% 93%, 62% 97%, 54% 92%, 46% 98%, 38% 93%, 30% 97%, 22% 92%, 14% 97%, 7% 93%, 0 96%); }
@@ -370,6 +376,125 @@
     .client-card-title { font-size: 14px; font-weight: 700; color: var(--ui-text); margin-bottom: 3px; }
     .client-card-meta { font-size: 11px; color: var(--ui-muted); }
     .client-card-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* ====== V6 ENHANCEMENTS: Block Gaps, Free Text Boxes, Undo/Redo, Inspector ====== */
+    .blk-gap-handle {
+      height: 10px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: height 0.12s, background 0.15s;
+    }
+    body.mode-builder .blk-gap-handle {
+      cursor: ns-resize;
+      min-height: 14px;
+    }
+    body.mode-builder .blk-gap-handle::before {
+      content: '';
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      height: 1.5px;
+      background: transparent;
+      border-radius: 2px;
+      transition: background 0.15s;
+    }
+    body.mode-builder .blk-gap-handle:hover::before,
+    body.mode-builder .blk-gap-handle.resizing::before {
+      background: rgba(36, 75, 138, 0.55);
+    }
+    body.mode-builder .blk-gap-pill {
+      opacity: 0;
+      pointer-events: none;
+      font-family: 'Inter', sans-serif;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--ui-primary);
+      background: rgba(255,255,255,0.95);
+      border: 1px solid rgba(36,75,138,0.28);
+      padding: 1px 8px;
+      border-radius: 99px;
+      z-index: 2;
+      transition: opacity 0.15s;
+      white-space: nowrap;
+    }
+    body.mode-builder .blk-gap-handle:hover .blk-gap-pill,
+    body.mode-builder .blk-gap-handle.resizing .blk-gap-pill {
+      opacity: 1;
+    }
+
+    /* Free Text Boxes */
+    .free-text-box {
+      position: absolute;
+      z-index: 22;
+      min-width: 60px;
+      max-width: 92%;
+      padding: 6px 10px;
+      border-radius: 8px;
+      white-space: pre-wrap;
+      line-height: 1.35;
+      text-align: center;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+      user-select: none;
+      word-break: break-word;
+    }
+    body.mode-builder .free-text-box {
+      cursor: move;
+      border: 1px dashed transparent;
+    }
+    body.mode-builder .free-text-box:hover {
+      border-color: rgba(36, 75, 138, 0.55);
+      background: rgba(255,255,255,0.18);
+    }
+    body.mode-builder .free-text-box.selected {
+      border: 1.5px dashed var(--ui-primary);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+    }
+    .free-text-box[contenteditable="true"] {
+      cursor: text !important;
+      user-select: text !important;
+      outline: 2px solid var(--ui-primary) !important;
+      background: rgba(255,255,255,0.88) !important;
+    }
+
+    /* Hide deleted elements cleanly */
+    .is-hidden-el { display: none !important; }
+
+    /* Undo / Redo toolbar pills */
+    .undo-redo-group { display: inline-flex; gap: 4px; align-items: center; }
+    .btn-undo {
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 8px;
+      border: 1px solid #d4cdc2;
+      background: #fff;
+      color: var(--ui-text);
+      cursor: pointer;
+    }
+    .btn-undo:hover:not(:disabled) { background: #f3efe9; }
+    .btn-undo:disabled { opacity: 0.38; cursor: not-allowed; }
+    .autosave-dot {
+      font-size: 10px;
+      font-weight: 600;
+      color: #067647;
+      padding: 3px 7px;
+      border-radius: 99px;
+      background: #ecfdf3;
+      white-space: nowrap;
+    }
+    .di-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+    .detail-inspector select, .detail-inspector input[type="color"] {
+      width: 100%;
+      padding: 4px 6px;
+      border: 1px solid #d4cdc2;
+      border-radius: 6px;
+      font-size: 11px;
+      background: #fff;
+    }
+
   </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -402,6 +527,15 @@
 
           <div class="card">
             <h2 class="card-title">Kaane serv &amp; päevakava joon</h2>
+            <div class="field">
+              <label>Kaane tausta &amp; varju stiil</label>
+              <select id="selHeroBgMode">
+                <option value="light">Hele vari / üleminek (Light shadow)</option>
+                <option value="dark">Tume vari / üleminek (Dark shadow)</option>
+                <option value="clean">Puhas pilt (ilma varjuta)</option>
+                <option value="solid">Puhas ühevärviline taust (ilma pildi ja varjuta)</option>
+              </select>
+            </div>
             <div class="field">
               <label>Kaane foto alumine serv (10 varianti)</label>
               <select id="selHeroEdge">
@@ -610,6 +744,21 @@
           </div>
 
           <div class="card">
+            <h2 class="card-title">Свободный текст (Text Box)</h2>
+            <p style="font-size:10.5px; color:var(--ui-muted); margin:0 0 8px;">Добавь текстовое поле в любое место, перетаскивай, двойной клик — редактирование.</p>
+            <button class="btn btn-primary btn-block btn-sm" id="addFreeTextBtn" type="button">+ Добавить текстовое поле</button>
+            <div id="freeTextList" style="margin-top:8px;"></div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Полоска на плане дня</h2>
+            <label style="display:flex; align-items:center; gap:8px; font-size:12px; cursor:pointer;">
+              <input type="checkbox" id="toggleTimelineLine" checked>
+              <span>Показывать полоску / иконки на плане дня</span>
+            </label>
+          </div>
+
+          <div class="card">
             <h2 class="card-title">Tühi ruum (Spacer)</h2>
             <button class="btn btn-outline btn-block" id="addSpacerBtn" type="button">+ Lisa tühi ruum (Spacer)</button>
             <div id="spacersEditorContainer" style="margin-top:10px;"></div>
@@ -619,7 +768,7 @@
         <!-- TAB 5: JAGAMINE & MALLID -->
         <div class="tab-panel" id="tab-share">
           <div class="card">
-            <h2 class="card-title">Valmis mallid (Stikkerid + paigutus)</h2>
+            <h2 class="card-title">Мои эскизы / Черновики (Drafts & Templates)</h2>
             <p style="font-size:11px; color:var(--ui-muted); margin:0 0 10px;">
               Salvesta praegune kujundus koos kõigi stikkerite, kihtide ja täpsete asukohtadega korduvkasutatavaks malliks.
             </p>
@@ -676,6 +825,11 @@
             <button id="btnViewMobile" class="active" type="button">Mobiil (390px)</button>
             <button id="btnViewDesktop" type="button">Arvuti (720px)</button>
           </div>
+          <div class="undo-redo-group">
+            <button type="button" class="btn-undo" id="btnUndo" title="Назад (Ctrl+Z)" disabled>↶</button>
+            <button type="button" class="btn-undo" id="btnRedo" title="Вперёд (Ctrl+Y)" disabled>↷</button>
+            <span class="autosave-dot" id="autosaveStatus">✓ Авто</span>
+          </div>
         </div>
         <div class="toolbar-group">
           <span class="cloud-badge" id="cloudStatusBadge">● Pilv: Ühendan...</span>
@@ -692,6 +846,7 @@
           <div id="heroBackdropLayer" style="position:absolute; top:0; left:0; right:0; z-index:0; pointer-events:none;"></div>
           <div class="sticker-layer" id="stickerLayerBack"></div>
           <div id="invitationContent"></div>
+          <div id="freeTextLayer" style="position:absolute; inset:0; z-index:22; pointer-events:none;"></div>
           <div class="sticker-layer" id="stickerLayerFront"></div>
         </div>
         <div id="dashboardContainer" style="display:none; width:100%; justify-content:center;"></div>
@@ -705,6 +860,28 @@
       <span id="diTitle">Detail</span>
       <button type="button" id="diClose" style="border:none;background:none;font-size:14px;cursor:pointer;">✕</button>
     </div>
+    <label>Шрифт</label>
+    <select id="diFont">
+      <option value="">По умолчанию</option>
+      <option value="'Great Vibes', cursive">Great Vibes</option>
+      <option value="'Alex Brush', cursive">Alex Brush</option>
+      <option value="'Pinyon Script', cursive">Pinyon Script</option>
+      <option value="'Caveat', cursive">Caveat</option>
+      <option value="'Playfair Display', serif">Playfair Display</option>
+      <option value="'Cormorant Garamond', serif">Cormorant Garamond</option>
+      <option value="'Cinzel', serif">Cinzel</option>
+      <option value="'Inter', sans-serif">Inter</option>
+    </select>
+    <div class="di-row">
+      <div>
+        <label>Размер <span id="diFontSizeVal">—</span></label>
+        <input type="range" id="diFontSize" min="10" max="84" value="18">
+      </div>
+      <div>
+        <label>Цвет</label>
+        <input type="color" id="diColor" value="#1d2630">
+      </div>
+    </div>
     <label>Сдвиг X <span id="diXVal">0px</span></label>
     <input type="range" id="diX" min="-180" max="180" value="0">
     <label>Сдвиг Y <span id="diYVal">0px</span></label>
@@ -713,7 +890,10 @@
     <input type="range" id="diScale" min="50" max="200" value="100">
     <label>Поворот <span id="diRotVal">0°</span></label>
     <input type="range" id="diRot" min="-180" max="180" value="0">
-    <button type="button" class="btn btn-outline btn-sm btn-block" id="diReset" style="margin-top:8px;">Сбросить эту деталь</button>
+    <div class="di-row" style="margin-top:8px;">
+      <button type="button" class="btn btn-outline btn-sm" id="diReset">Сброс</button>
+      <button type="button" class="btn btn-danger btn-sm" id="diDelete">Удалить</button>
+    </div>
   </div>
 
 
@@ -1009,11 +1189,16 @@
         heroBgColor: '#244B8A', heroTextColor: '#FFFFFF',
         fontDisplay: "'Great Vibes', cursive", fontBody: "'Cormorant Garamond', serif",
         heroEdge: 'fade',
+        heroBgMode: 'light',
         timelineStyle: 'wave',
         namesLayout: 'auto',
         namesSize: 56,
         heroOffsets: { sub: { x: 0, y: 0 }, names: { x: 0, y: 0 }, date: { x: 0, y: 0 } },
         elOffsets: {},
+        blockGaps: {},
+        freeTexts: [],
+        hiddenElements: [],
+        hideTimelineLine: false,
         blockOrder: BLOCK_DEFS.map(b => b.id),
         enabledBlocks: { hero: true, music: true, welcome: true, countdown: true, calendar: true, schedule: true, venue: true, transport: true, hotels: true, dresscode: true, adultsOnly: true, gifts: true, organizer: true, chat: true, gallery: true, rsvp: true },
         blockStyles: { venue: 'wave', rsvp: 'none', adultsOnly: 'shadow', gifts: 'lines' },
@@ -1061,11 +1246,24 @@
     function loadJSON(key, fallback) { try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : fallback; } catch (e) { return fallback; } }
 
     const embeddedState = readEmbeddedState();
-    let config = loadJSON(STORAGE_KEY_CONFIG, embeddedState?.config || getDefaultConfig());
-    let customStyles = loadJSON(STORAGE_KEY_CUSTOM_STYLES, embeddedState?.customStyles || []);
-    let stickerLibrary = loadJSON(STORAGE_KEY_STICKERS, embeddedState?.stickerLibrary || []);
-    let rsvps = loadJSON(STORAGE_KEY_RSVPS, embeddedState?.rsvps || DEFAULT_RSVPS);
-    let savedTemplates = loadJSON(STORAGE_KEY_TEMPLATES, embeddedState?.savedTemplates || []);
+    function loadWithFallback(primaryKey, oldKeys, fallback) {
+      const p = loadJSON(primaryKey, null);
+      if (p !== null) return p;
+      for (const k of oldKeys) {
+        const old = loadJSON(k, null);
+        if (old !== null) return old;
+      }
+      return fallback;
+    }
+    let config = loadWithFallback(STORAGE_KEY_CONFIG, ['kutse_studio_config_v4','kutse_studio_config_v3','kutse_studio_config_v2'], embeddedState?.config || getDefaultConfig());
+    let customStyles = loadWithFallback(STORAGE_KEY_CUSTOM_STYLES, ['kutse_studio_custom_styles_v4','kutse_studio_custom_styles_v3'], embeddedState?.customStyles || []);
+    let stickerLibrary = loadWithFallback(STORAGE_KEY_STICKERS, ['kutse_studio_stickers_v4','kutse_studio_stickers_v3'], embeddedState?.stickerLibrary || []);
+    let rsvps = loadWithFallback(STORAGE_KEY_RSVPS, ['kutse_studio_rsvps_v4','kutse_studio_rsvps_v3'], embeddedState?.rsvps || DEFAULT_RSVPS);
+    let savedTemplates = loadWithFallback(STORAGE_KEY_TEMPLATES, ['kutse_studio_templates_v4','kutse_studio_templates_v3'], embeddedState?.savedTemplates || []);
+    if (!config.blockGaps) config.blockGaps = {};
+    if (!Array.isArray(config.freeTexts)) config.freeTexts = [];
+    if (!Array.isArray(config.hiddenElements)) config.hiddenElements = [];
+    if (config.hideTimelineLine === undefined) config.hideTimelineLine = false;
 
     if (!config.blockStyles) config.blockStyles = { venue: 'wave', rsvp: 'none' };
     if (!config.heroOffsets) config.heroOffsets = { sub: { x: 0, y: 0 }, names: { x: 0, y: 0 }, date: { x: 0, y: 0 } };
@@ -1081,15 +1279,66 @@
 
     let mode = 'builder', showDashboard = false, adminUnlocked = false, selectedStickerId = null;
 
-    function saveAll() {
-      if (mode !== 'builder') return;
+    let historyStack = [];
+    let historyIndex = -1;
+    let isRestoringHistory = false;
+    const MAX_HISTORY = 40;
+
+    function updateUndoRedoButtons() {
+      const u = document.getElementById('btnUndo');
+      const r = document.getElementById('btnRedo');
+      if (u) u.disabled = historyIndex <= 0;
+      if (r) r.disabled = historyIndex >= historyStack.length - 1;
+    }
+
+    function pushHistory() {
+      if (isRestoringHistory || mode !== 'builder') return;
+      const snap = JSON.stringify(config);
+      if (historyIndex >= 0 && historyStack[historyIndex] === snap) return;
+      historyStack = historyStack.slice(0, historyIndex + 1);
+      historyStack.push(snap);
+      if (historyStack.length > MAX_HISTORY) historyStack.shift();
+      historyIndex = historyStack.length - 1;
+      updateUndoRedoButtons();
+    }
+
+    function restoreHistoryAt(idx) {
+      if (idx < 0 || idx >= historyStack.length) return;
+      isRestoringHistory = true;
+      historyIndex = idx;
+      config = JSON.parse(historyStack[historyIndex]);
+      if (!config.blockGaps) config.blockGaps = {};
+      if (!Array.isArray(config.freeTexts)) config.freeTexts = [];
+      if (!Array.isArray(config.hiddenElements)) config.hiddenElements = [];
+      persistLocal();
+      applyThemeVariables();
+      renderStylePresets(); syncColorPickers(); renderBlocksTab(); syncTextInputs();
+      renderStickerLayers(); renderSpacersEditor(); renderFreeTextList();
+      updateSelectedStickerPanel(); renderInvitation();
+      updateUndoRedoButtons();
+      isRestoringHistory = false;
+    }
+
+    function persistLocal() {
       try {
         localStorage.setItem(STORAGE_KEY_CONFIG, JSON.stringify(config));
         localStorage.setItem(STORAGE_KEY_CUSTOM_STYLES, JSON.stringify(customStyles));
         localStorage.setItem(STORAGE_KEY_STICKERS, JSON.stringify(stickerLibrary));
         localStorage.setItem(STORAGE_KEY_RSVPS, JSON.stringify(rsvps));
         localStorage.setItem(STORAGE_KEY_TEMPLATES, JSON.stringify(savedTemplates));
+        const st = document.getElementById('autosaveStatus');
+        if (st) {
+          st.textContent = '✓ Сохранено';
+          clearTimeout(st._t);
+          st._t = setTimeout(() => { st.textContent = '✓ Авто'; }, 1200);
+        }
       } catch (e) {}
+    }
+
+    function saveAll() {
+      if (mode !== 'builder') return;
+      persistLocal();
+      pushHistory();
     }
     function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2500); }
     function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
@@ -1358,6 +1607,139 @@
       document.getElementById('stLayerSelect').value = st.layer || 'front';
     }
 
+
+    let selectedFreeTextId = null;
+
+    function renderFreeTextsOnPreview() {
+      const layer = document.getElementById('freeTextLayer');
+      if (!layer) return;
+      if (!Array.isArray(config.freeTexts)) config.freeTexts = [];
+      layer.innerHTML = config.freeTexts.map(ft => `
+        <div class="free-text-box ${mode === 'builder' && selectedFreeTextId === ft.id ? 'selected' : ''}"
+             data-ft-id="${ft.id}"
+             style="left:${ft.x}%; top:${ft.y}%; font-family:${ft.font || "'Cormorant Garamond', serif"}; font-size:${ft.size || 20}px; color:${ft.color || '#1d2630'}; transform:translate(-50%,-50%) rotate(${ft.rot || 0}deg);">${esc(ft.text)}</div>
+      `).join('');
+
+      if (mode !== 'builder') return;
+      const frame = document.getElementById('previewFrame');
+      layer.querySelectorAll('.free-text-box').forEach(el => {
+        const id = el.dataset.ftId;
+        const ft = config.freeTexts.find(x => x.id === id);
+        if (!ft) return;
+
+        el.addEventListener('dblclick', e => {
+          e.stopPropagation();
+          el.setAttribute('contenteditable', 'true');
+          el.focus();
+          const done = () => {
+            el.removeAttribute('contenteditable');
+            ft.text = el.innerText;
+            saveAll();
+            renderFreeTextList();
+          };
+          el.addEventListener('blur', done, { once: true });
+        });
+
+        const startDrag = (cx, cy) => {
+          if (el.getAttribute('contenteditable') === 'true') return;
+          selectedFreeTextId = id;
+          layer.querySelectorAll('.free-text-box').forEach(b => b.classList.toggle('selected', b.dataset.ftId === id));
+          const rect = frame.getBoundingClientRect();
+          const move = (mx, my) => {
+            ft.x = Math.round(Math.max(2, Math.min(98, ((mx - rect.left) / rect.width) * 100)) * 10) / 10;
+            ft.y = Math.round(Math.max(2, Math.min(98, ((my - rect.top) / rect.height) * 100)) * 10) / 10;
+            el.style.left = ft.x + '%';
+            el.style.top = ft.y + '%';
+          };
+          const onM = e => move(e.clientX, e.clientY);
+          const onT = e => { if (e.touches[0]) move(e.touches[0].clientX, e.touches[0].clientY); };
+          const stop = () => {
+            window.removeEventListener('mousemove', onM); window.removeEventListener('mouseup', stop);
+            window.removeEventListener('touchmove', onT); window.removeEventListener('touchend', stop);
+            saveAll();
+          };
+          window.addEventListener('mousemove', onM); window.addEventListener('mouseup', stop);
+          window.addEventListener('touchmove', onT, { passive: true }); window.addEventListener('touchend', stop);
+        };
+        el.addEventListener('mousedown', e => { if (el.getAttribute('contenteditable') === 'true') return; e.preventDefault(); e.stopPropagation(); startDrag(e.clientX, e.clientY); });
+        el.addEventListener('touchstart', e => { if (e.touches[0]) { e.stopPropagation(); startDrag(e.touches[0].clientX, e.touches[0].clientY); } }, { passive: true });
+      });
+    }
+
+    function renderFreeTextList() {
+      const box = document.getElementById('freeTextList');
+      if (!box) return;
+      if (!Array.isArray(config.freeTexts) || !config.freeTexts.length) {
+        box.innerHTML = `<p style="font-size:10.5px; color:var(--ui-muted); margin:0; text-align:center;">Пока нет свободных текстовых полей.</p>`;
+        return;
+      }
+      box.innerHTML = config.freeTexts.map(ft => `
+        <div style="background:#fff; border:1px solid #d4cdc2; border-radius:8px; padding:7px; margin-bottom:6px; font-size:11px;">
+          <input type="text" value="${esc(ft.text)}" data-ft-edit="${ft.id}" style="width:100%; padding:4px 6px; border:1px solid #e3dcd2; border-radius:6px; font-size:11px; margin-bottom:5px;">
+          <div style="display:flex; gap:4px; align-items:center;">
+            <select data-ft-font="${ft.id}" style="flex:1; padding:3px; border:1px solid #e3dcd2; border-radius:6px; font-size:10.5px;">
+              <option value="'Cormorant Garamond', serif" ${ft.font === "'Cormorant Garamond', serif" ? 'selected':''}>Cormorant</option>
+              <option value="'Great Vibes', cursive" ${ft.font === "'Great Vibes', cursive" ? 'selected':''}>Great Vibes</option>
+              <option value="'Alex Brush', cursive" ${ft.font === "'Alex Brush', cursive" ? 'selected':''}>Alex Brush</option>
+              <option value="'Playfair Display', serif" ${ft.font === "'Playfair Display', serif" ? 'selected':''}>Playfair</option>
+              <option value="'Caveat', cursive" ${ft.font === "'Caveat', cursive" ? 'selected':''}>Caveat</option>
+              <option value="'Inter', sans-serif" ${ft.font === "'Inter', sans-serif" ? 'selected':''}>Inter</option>
+            </select>
+            <input type="number" min="10" max="90" value="${ft.size || 20}" data-ft-size="${ft.id}" style="width:46px; padding:3px; border:1px solid #e3dcd2; border-radius:6px; font-size:10.5px;">
+            <input type="color" value="${ft.color || '#1d2630'}" data-ft-color="${ft.id}" style="width:24px; height:24px; border:none; background:none; padding:0; cursor:pointer;">
+            <button type="button" class="btn btn-danger btn-sm" data-ft-del="${ft.id}" style="padding:3px 6px;">✕</button>
+          </div>
+        </div>
+      `).join('');
+
+      box.querySelectorAll('[data-ft-edit]').forEach(inp => inp.addEventListener('input', () => {
+        const ft = config.freeTexts.find(x => x.id === inp.dataset.ftEdit); if (ft) { ft.text = inp.value; persistLocal(); renderFreeTextsOnPreview(); }
+      }));
+      box.querySelectorAll('[data-ft-font]').forEach(sel => sel.addEventListener('change', () => {
+        const ft = config.freeTexts.find(x => x.id === sel.dataset.ftFont); if (ft) { ft.font = sel.value; saveAll(); renderFreeTextsOnPreview(); }
+      }));
+      box.querySelectorAll('[data-ft-size]').forEach(inp => inp.addEventListener('input', () => {
+        const ft = config.freeTexts.find(x => x.id === inp.dataset.ftSize); if (ft) { ft.size = Number(inp.value) || 20; saveAll(); renderFreeTextsOnPreview(); }
+      }));
+      box.querySelectorAll('[data-ft-color]').forEach(inp => inp.addEventListener('input', () => {
+        const ft = config.freeTexts.find(x => x.id === inp.dataset.ftColor); if (ft) { ft.color = inp.value; saveAll(); renderFreeTextsOnPreview(); }
+      }));
+      box.querySelectorAll('[data-ft-del]').forEach(btn => btn.addEventListener('click', () => {
+        config.freeTexts = config.freeTexts.filter(x => x.id !== btn.dataset.ftDel);
+        saveAll(); renderFreeTextList(); renderFreeTextsOnPreview();
+      }));
+    }
+
+    function bindBlockGapHandles() {
+      if (mode !== 'builder') return;
+      document.querySelectorAll('.blk-gap-handle').forEach(handle => {
+        const id = handle.dataset.gapFor;
+        const startResize = (sy) => {
+          const startH = Number((config.blockGaps && config.blockGaps[id]) || 10);
+          handle.classList.add('resizing');
+          const move = (my) => {
+            const newH = Math.max(0, Math.min(260, Math.round(startH + (my - sy))));
+            config.blockGaps[id] = newH;
+            handle.style.height = Math.max(10, newH) + 'px';
+            const pill = handle.querySelector('.blk-gap-pill');
+            if (pill) pill.textContent = newH > 0 ? '+' + newH + 'px' : '0px';
+          };
+          const onM = e => move(e.clientY);
+          const onT = e => { if (e.touches[0]) move(e.touches[0].clientY); };
+          const stop = () => {
+            handle.classList.remove('resizing');
+            window.removeEventListener('mousemove', onM); window.removeEventListener('mouseup', stop);
+            window.removeEventListener('touchmove', onT); window.removeEventListener('touchend', stop);
+            saveAll();
+          };
+          window.addEventListener('mousemove', onM); window.addEventListener('mouseup', stop);
+          window.addEventListener('touchmove', onT, { passive: true }); window.addEventListener('touchend', stop);
+        };
+        handle.addEventListener('mousedown', e => { e.preventDefault(); startResize(e.clientY); });
+        handle.addEventListener('touchstart', e => { if (e.touches[0]) startResize(e.touches[0].clientY); }, { passive: true });
+      });
+    }
+
     function renderStickersOnPreview() {
       const front = document.getElementById('stickerLayerFront');
       const back = document.getElementById('stickerLayerBack');
@@ -1484,12 +1866,18 @@
     /* ==================== INVITATION RENDER ==================== */
     function organicWaveTop(color) { return `<svg class="wave-edge" viewBox="0 0 390 42" preserveAspectRatio="none"><path d="M0,26 C85,0 165,42 260,18 C315,5 360,10 390,14 L390,42 L0,42 Z" fill="${color}"/></svg>`; }
     function organicWaveBottom(color) { return `<svg class="wave-edge" viewBox="0 0 390 42" preserveAspectRatio="none"><path d="M0,0 L390,0 L390,26 C300,6 210,40 115,18 C65,7 25,14 0,18 Z" fill="${color}"/></svg>`; }
+    function renderGapHandle(id) {
+      const h = Number((config.blockGaps && config.blockGaps[id]) || 0);
+      return `<div class="blk-gap-handle" data-gap-for="${id}" style="height:${Math.max(10, h)}px;">
+        <span class="blk-gap-pill">${h > 0 ? '+' + h + 'px' : 'Потяни отступ'}</span>
+      </div>`;
+    }
     function wrapBlock(id, innerHtml) {
       const st = (config.blockStyles && config.blockStyles[id]) || 'none';
-      if (st === 'wave') {
-        return `<div class="blk-wrap bstyle-wave" data-blk-id="${id}">${organicWaveTop(config.primaryColor)}<section class="inv-section"><div class="blk-inner">${innerHtml}</div></section>${organicWaveBottom(config.primaryColor)}</div>`;
-      }
-      return `<div class="blk-wrap bstyle-${st}" data-blk-id="${id}"><section class="inv-section"><div class="blk-inner">${innerHtml}</div></section></div>`;
+      const body = st === 'wave'
+        ? `<div class="blk-wrap bstyle-wave" data-blk-id="${id}">${organicWaveTop(config.primaryColor)}<section class="inv-section"><div class="blk-inner">${innerHtml}</div></section>${organicWaveBottom(config.primaryColor)}</div>`
+        : `<div class="blk-wrap bstyle-${st}" data-blk-id="${id}"><section class="inv-section"><div class="blk-inner">${innerHtml}</div></section></div>`;
+      return body + renderGapHandle(id);
     }
 
     function renderInvitation() {
@@ -1510,8 +1898,10 @@
             const hDate = config.heroOffsets?.date || { x: 0, y: 0 };
 
             const bdLayer = document.getElementById('heroBackdropLayer');
+            const bgMode = config.heroBgMode || 'light';
+            const bgImgStyle = bgMode === 'solid' ? 'background-image:none;' : `background-image:url('${esc(config.heroImg)}');`;
             if (bdLayer) {
-              bdLayer.innerHTML = `<div class="inv-hero hero-edge-${config.heroEdge || 'fade'}" style="background-image:url('${esc(config.heroImg)}'); min-height:500px; height:500px; padding:0; margin:0; width:100%;"><div class="inv-hero-overlay"></div></div>`;
+              bdLayer.innerHTML = `<div class="inv-hero hero-edge-${config.heroEdge || 'fade'} hero-bg-${bgMode}" style="${bgImgStyle} min-height:500px; height:500px; padding:0; margin:0; width:100%;"><div class="inv-hero-overlay"></div></div>`;
             }
             html += `<section class="inv-hero hero-edge-${config.heroEdge || 'fade'}" style="background:transparent !important; box-shadow:none !important; border:none !important;">
               <div class="inv-hero-content" style="text-align:center;">
@@ -1572,9 +1962,9 @@
           case 'schedule': {
             const isDark = config.blockStyles[blockId] === 'wave' || config.blockStyles[blockId] === 'solid';
             const waveCol = isDark ? '#ffffff' : config.primaryColor;
-            const waveSvg = config.timelineStyle === 'wave' ? `<svg class="inv-sched-wave-svg" viewBox="0 0 28 320" preserveAspectRatio="none"><path d="M14,0 Q26,40 14,80 T14,160 T14,240 T14,320" fill="none" stroke="${waveCol}" stroke-width="2"/></svg>` : '';
+            const waveSvg = (!config.hideTimelineLine && config.timelineStyle === 'wave') ? `<svg class="inv-sched-wave-svg" viewBox="0 0 28 320" preserveAspectRatio="none"><path d="M14,0 Q26,40 14,80 T14,160 T14,240 T14,320" fill="none" stroke="${waveCol}" stroke-width="2"/></svg>` : '';
             const rows = config.schedule.map(item => `<div class="inv-sched-item"><div class="inv-sched-time">${esc(item.time)}</div><div class="inv-sched-title">${esc(item.title)}</div></div>`).join('');
-            html += wrapBlock(blockId, `<div class="inv-subtitle">Päeva kulg</div><h2 class="inv-title">Päevakava</h2><div class="inv-sched-wrap">${waveSvg}${rows}</div>`);
+            html += wrapBlock(blockId, `<div class="inv-subtitle">Päeva kulg</div><h2 class="inv-title">Päevakava</h2><div class="inv-sched-wrap" style="${config.hideTimelineLine ? 'border-left:none !important;' : ''}">${waveSvg}${rows}</div>`);
             break;
           }
 
@@ -1651,6 +2041,8 @@
       html += `<footer style="padding:26px; text-align:center; font-family:'Inter',sans-serif; font-size:11px; color:var(--inv-muted); letter-spacing:0.12em; text-transform:uppercase;">${esc(config.name1)} &amp; ${esc(config.name2)} • ${dd}.${mm}.${yyyy}</footer>`;
       container.innerHTML = html;
       renderStickersOnPreview();
+      renderFreeTextsOnPreview();
+      bindBlockGapHandles();
       bindInvitationInteractiveEvents();
       updateCountdown();
     }
@@ -1739,9 +2131,16 @@
         const diScale = document.getElementById('diScale'), diRot = document.getElementById('diRot');
         let activeKey = null, activeEl = null;
 
+        const diFont = document.getElementById('diFont');
+        const diFontSize = document.getElementById('diFontSize');
+        const diColor = document.getElementById('diColor');
+
         const applyTransform = (el, st) => {
           const x = st.x || 0, y = st.y || 0, s = st.scale || 1, r = st.rot || 0;
           el.style.transform = `translate(${x}px, ${y}px) scale(${s}) rotate(${r}deg)`;
+          if (st.font) el.style.fontFamily = st.font;
+          if (st.fontSize) el.style.fontSize = st.fontSize + 'px';
+          if (st.color) el.style.color = st.color;
         };
 
         const openInspector = (key, el, label) => {
@@ -1753,33 +2152,53 @@
           const sc = Math.round((st.scale || 1) * 100);
           diScale.value = sc; document.getElementById('diScaleVal').textContent = sc + '%';
           diRot.value = st.rot || 0; document.getElementById('diRotVal').textContent = (st.rot || 0) + '°';
+          if (diFont) diFont.value = st.font || '';
+          if (diFontSize) { diFontSize.value = st.fontSize || 18; document.getElementById('diFontSizeVal').textContent = st.fontSize ? st.fontSize + 'px' : '—'; }
+          if (diColor && st.color) diColor.value = st.color;
           inspector.classList.add('show');
         };
 
         document.getElementById('diClose').onclick = () => inspector.classList.remove('show');
         const syncFromInspector = () => {
           if (!activeKey || !activeEl) return;
-          const st = {
+          const prev = config.elOffsets[activeKey] || {};
+          const st = Object.assign({}, prev, {
             x: Number(diX.value),
             y: Number(diY.value),
             scale: Number(diScale.value) / 100,
-            rot: Number(diRot.value)
-          };
+            rot: Number(diRot.value),
+            font: diFont ? diFont.value : prev.font,
+            fontSize: diFontSize ? Number(diFontSize.value) : prev.fontSize,
+            color: diColor ? diColor.value : prev.color
+          });
           config.elOffsets[activeKey] = st;
           document.getElementById('diXVal').textContent = st.x + 'px';
           document.getElementById('diYVal').textContent = st.y + 'px';
           document.getElementById('diScaleVal').textContent = Math.round(st.scale * 100) + '%';
           document.getElementById('diRotVal').textContent = st.rot + '°';
+          if (diFontSize) document.getElementById('diFontSizeVal').textContent = st.fontSize + 'px';
           applyTransform(activeEl, st);
           saveAll();
         };
-        [diX, diY, diScale, diRot].forEach(inp => inp.oninput = syncFromInspector);
+        [diX, diY, diScale, diRot, diFont, diFontSize, diColor].filter(Boolean).forEach(inp => inp.oninput = syncFromInspector);
         document.getElementById('diReset').onclick = () => {
           if (!activeKey || !activeEl) return;
           delete config.elOffsets[activeKey];
           activeEl.style.transform = '';
+          activeEl.style.fontFamily = '';
+          activeEl.style.fontSize = '';
+          activeEl.style.color = '';
           openInspector(activeKey, activeEl, document.getElementById('diTitle').textContent);
           saveAll();
+        };
+        document.getElementById('diDelete').onclick = () => {
+          if (!activeKey || !activeEl) return;
+          if (!Array.isArray(config.hiddenElements)) config.hiddenElements = [];
+          if (!config.hiddenElements.includes(activeKey)) config.hiddenElements.push(activeKey);
+          activeEl.classList.add('is-hidden-el');
+          inspector.classList.remove('show');
+          saveAll();
+          showToast('Элемент удалён (можно вернуть через ↶ Назад)');
         };
 
         document.querySelectorAll(selectors).forEach((el, idx) => {
@@ -1791,6 +2210,7 @@
           el.dataset.dragKey = key;
           el.classList.add('is-draggable');
 
+          if (Array.isArray(config.hiddenElements) && config.hiddenElements.includes(key)) el.classList.add('is-hidden-el');
           if (config.elOffsets[key]) applyTransform(el, config.elOffsets[key]);
 
           const startDrag = (cx, cy) => {
@@ -2170,7 +2590,36 @@
       updateMainViewVisibility();
     } else {
       renderStylePresets(); syncColorPickers(); renderBlocksTab(); syncTextInputs(); renderStickerLibrary(); renderStickerLayers(); renderSpacersEditor(); renderTemplatesList();
+      renderFreeTextList();
+      pushHistory();
+      const ttl = document.getElementById('toggleTimelineLine');
+      if (ttl) {
+        ttl.checked = !config.hideTimelineLine;
+        ttl.addEventListener('change', () => { config.hideTimelineLine = !ttl.checked; saveAll(); renderInvitation(); });
+      }
+      const addFtBtn = document.getElementById('addFreeTextBtn');
+      if (addFtBtn) {
+        addFtBtn.addEventListener('click', () => {
+          if (!Array.isArray(config.freeTexts)) config.freeTexts = [];
+          const ft = { id: 'ft-' + Date.now(), text: 'Новый текст', x: 50, y: 40, size: 22, font: "'Cormorant Garamond', serif", color: config.textColor || '#1d2630', rot: 0 };
+          config.freeTexts.push(ft);
+          selectedFreeTextId = ft.id;
+          saveAll(); renderFreeTextList(); renderFreeTextsOnPreview();
+        });
+      }
+      document.getElementById('btnUndo').addEventListener('click', () => restoreHistoryAt(historyIndex - 1));
+      document.getElementById('btnRedo').addEventListener('click', () => restoreHistoryAt(historyIndex + 1));
+      window.addEventListener('keydown', e => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+          if (document.activeElement && ['INPUT','TEXTAREA'].includes(document.activeElement.tagName)) return;
+          e.preventDefault(); restoreHistoryAt(historyIndex - 1);
+        } else if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) {
+          if (document.activeElement && ['INPUT','TEXTAREA'].includes(document.activeElement.tagName)) return;
+          e.preventDefault(); restoreHistoryAt(historyIndex + 1);
+        }
+      });
       document.getElementById('selHeroEdge').value = config.heroEdge || 'fade';
+      const shbm = document.getElementById('selHeroBgMode'); if (shbm) shbm.value = config.heroBgMode || 'light';
       document.getElementById('selTimeline').value = config.timelineStyle || 'wave';
       updateMainViewVisibility();
 
@@ -2181,6 +2630,7 @@
       }));
 
       document.getElementById('selHeroEdge').addEventListener('change', e => { config.heroEdge = e.target.value; saveAll(); renderInvitation(); });
+      document.getElementById('selHeroBgMode').addEventListener('change', e => { config.heroBgMode = e.target.value; saveAll(); renderInvitation(); });
       document.getElementById('selTimeline').addEventListener('change', e => { config.timelineStyle = e.target.value; saveAll(); applyThemeVariables(); renderInvitation(); });
       ['pickPrimary','pickAccent','pickBg','pickHeroBg','pickHeroText'].forEach(id => {
         const el = document.getElementById(id);
