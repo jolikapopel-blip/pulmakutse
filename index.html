@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Online-Kutsete Stuudio v10 PRO</title>
+  <title>Online-Kutsete Stuudio v11 PRO</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Caveat:wght@500;700&family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Great+Vibes&family=Inter:wght@400;500;600;700&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
@@ -326,7 +326,7 @@
     <!-- TOP BAR -->
     <header class="topbar" id="topBar">
       <div class="topbar-left">
-        <div class="brand">Pulmakutse Stuudio <span class="brand-badge">v10</span></div>
+        <div class="brand">Pulmakutse Stuudio <span class="brand-badge">v11</span></div>
         <div class="seg-control" style="margin-left:10px;">
           <button class="seg-btn active" id="btnMobile" type="button">Mobiil</button>
           <button class="seg-btn" id="btnDesktop" type="button">Arvuti</button>
@@ -441,7 +441,12 @@
                 <div class="f-group"><label>Имя 2</label><input type="text" id="inp_name2"></div>
               </div>
               <div class="f-group"><label>Расположение имён</label>
-                <select id="inp_namesLayout"><option value="auto">В одну строку</option><option value="stack">В три строки</option></select>
+                <select id="inp_namesLayout">
+                  <option value="auto">В одну строку (A &amp; B)</option>
+                  <option value="two_top">В две строки (A / &amp; B)</option>
+                  <option value="two_bot">В две строки (A &amp; / B)</option>
+                  <option value="stack">В три строки (A / &amp; / B)</option>
+                </select>
               </div>
               <div class="f-group"><label>Дата</label><input type="date" id="inp_date"></div>
               <div class="f-group"><label>Фото обложки (URL)</label><input type="url" id="inp_heroImg"></div>
@@ -726,11 +731,16 @@
         if (!config.enabledBlocks[id]) return;
         switch(id) {
           case 'hero': {
-            const isStack = config.namesLayout==='stack';
+            const nl = config.namesLayout || 'auto';
+            let namesHtml = `<span>${esc(config.name1)}</span> <span>&amp;</span> <span>${esc(config.name2)}</span>`;
+            if (nl === 'stack') namesHtml = `<span>${esc(config.name1)}</span><span>&amp;</span><span>${esc(config.name2)}</span>`;
+            else if (nl === 'two_top') namesHtml = `<span>${esc(config.name1)}</span><span>&amp; ${esc(config.name2)}</span>`;
+            else if (nl === 'two_bot') namesHtml = `<span>${esc(config.name1)} &amp;</span><span>${esc(config.name2)}</span>`;
+            const isStacked = nl !== 'auto';
             html += `<section class="inv-hero hero-edge-${config.heroEdge||'fade'}" style="background:transparent!important;">
               <div class="inv-hero-content">
                 <div><div class="inv-subtitle" data-el-key="hero_sub">Meie pulmapäev</div></div>
-                <div><h1 class="inv-names ${isStack?'names-stack':''}" data-el-key="hero_names" style="font-size:${config.namesSize||56}px;"><span>${esc(config.name1)}</span><span>&amp;</span><span>${esc(config.name2)}</span></h1></div>
+                <div><h1 class="inv-names ${isStacked?'names-stack':''}" data-el-key="hero_names" style="font-size:${config.namesSize||56}px;">${namesHtml}</h1></div>
                 <div><div class="inv-date" data-el-key="hero_date">${dd}.${mm}.${yyyy}</div></div>
               </div>
             </section>`;
@@ -1064,8 +1074,9 @@
       $('layersTextList').querySelectorAll('[data-lk]').forEach(b=>b.onclick=()=>{ activeSel={type:'el',key:b.dataset.lk,label:b.textContent.trim()}; renderInspector(); renderLayersTab(); });
       $('layersTextList').querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{ const k=b.dataset.lv; config.hiddenElements=config.hiddenElements.includes(k)?config.hiddenElements.filter(x=>x!==k):[...config.hiddenElements,k]; save(); renderAll(); });
 
-      $('layersStickerList').innerHTML = (config.placedStickers||[]).map((s,i)=>`<div class="layer-row"><button class="layer-btn ${activeSel?.key===s.id?'active':''}" data-sk="${s.id}">Стикер #${i+1} (${s.layer==='back'?'за':'перед'})</button><button class="eye-btn" data-sd="${s.id}">✕</button></div>`).join('') || '<div style="font-size:11px;color:var(--ui-muted);">Нет стикеров</div>';
+      $('layersStickerList').innerHTML = (config.placedStickers||[]).map((s,i)=>`<div class="layer-row" style="grid-template-columns:1fr auto auto;"><button class="layer-btn ${activeSel?.key===s.id?'active':''}" data-sk="${s.id}">Стикер #${i+1} (${s.layer==='back'?'за':'перед'})</button><button class="eye-btn" data-slk="${s.id}" title="Блок кликов">${s.locked?'🔒':'🔓'}</button><button class="eye-btn" data-sd="${s.id}" title="Удалить">✕</button></div>`).join('') || '<div style="font-size:11px;color:var(--ui-muted);">Нет стикеров</div>';
       $('layersStickerList').querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>{ activeSel={type:'sticker',key:b.dataset.sk,label:'Стикер'}; renderInspector(); renderMediaLayers(); });
+      $('layersStickerList').querySelectorAll('[data-slk]').forEach(b=>b.onclick=()=>{ const s=config.placedStickers.find(x=>x.id===b.dataset.slk); if(s){s.locked=!s.locked; save(); renderMediaLayers(); renderLayersTab(); renderInspector();} });
       $('layersStickerList').querySelectorAll('[data-sd]').forEach(b=>b.onclick=()=>{ config.placedStickers=config.placedStickers.filter(x=>x.id!==b.dataset.sd); save(); renderMediaLayers(); renderLayersTab(); });
     }
     function renderStickerLib() {
@@ -1238,6 +1249,44 @@
     $('copyClientLinkBtn').onclick = async () => { if(!currentSlug) await saveCloud(); navigator.clipboard?.writeText(`${location.href.split('?')[0]}?client=${encodeURIComponent(currentSlug)}`); toast('Ссылка клиента скопирована!'); };
     $('exportJsonBtn').onclick = () => { const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(config,null,2)],{type:'application/json'})); a.download='kutse-v9.json'; a.click(); };
     $('resetDemoBtn').onclick = () => { localStorage.removeItem('kutse_v9_cfg'); config=defaultConfig(); applyTheme(); syncLeftUI(); renderAll(); toast('Сброшено к демо'); };
+
+    
+    // Keyboard shortcuts (Ctrl+Z, Ctrl+Y, Delete, Arrow nudge)
+    window.addEventListener('keydown', e => {
+      if (mode !== 'builder') return;
+      const tag = (document.activeElement?.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || document.activeElement?.isContentEditable) return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); applyHist(e.shiftKey ? hIdx+1 : hIdx-1); return; }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); applyHist(hIdx+1); return; }
+      if (!activeSel) return;
+      if (e.key === 'Delete' || e.key === 'Backspace') {
+        if (activeSel.type === 'sticker') { config.placedStickers = config.placedStickers.filter(x=>x.id!==activeSel.key); activeSel=null; save(); renderMediaLayers(); renderLayersTab(); renderInspector(); }
+        else if (activeSel.type === 'photo') { config.customPhotos = config.customPhotos.filter(x=>x.id!==activeSel.key); activeSel=null; save(); renderMediaLayers(); renderCustomPhotosGrid(); renderInspector(); }
+        else if (activeSel.type === 'ft') { config.freeTexts = config.freeTexts.filter(x=>x.id!==activeSel.key); activeSel=null; save(); renderFreeTexts(); renderFreeTextList(); renderInspector(); }
+      }
+      if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) {
+        e.preventDefault();
+        const step = e.shiftKey ? 10 : 1;
+        const dx = e.key==='ArrowLeft'?-step : e.key==='ArrowRight'?step : 0;
+        const dy = e.key==='ArrowUp'?-step : e.key==='ArrowDown'?step : 0;
+        if (activeSel.type === 'el') {
+          const st = Object.assign({x:0,y:0,scale:1,rot:0}, config.elOffsets[activeSel.key]||{});
+          st.x = (st.x||0)+dx; st.y = (st.y||0)+dy;
+          config.elOffsets[activeSel.key] = st;
+          const el = document.querySelector(`[data-el-key="${activeSel.key}"]`); if(el) applyElStyle(el, st);
+          save();
+        } else {
+          const arr = activeSel.type==='sticker'?config.placedStickers : activeSel.type==='photo'?config.customPhotos : config.freeTexts;
+          const item = (arr||[]).find(x=>x.id===activeSel.key);
+          if (item) {
+            item.x = Math.max(0, Math.min(100, (item.x||50) + dx*0.5));
+            item.y = Math.max(0, Math.min(100, (item.y||50) + dy*0.5));
+            save();
+            if (activeSel.type==='ft') renderFreeTexts(); else renderMediaLayers();
+          }
+        }
+      }
+    });
 
     // Startup
     applyTheme(); syncLeftUI(); renderAll(); pushHist();
