@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Online-Kutsete Stuudio v9 PRO</title>
+  <title>Online-Kutsete Stuudio v10 PRO</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Caveat:wght@500;700&family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Great+Vibes&family=Inter:wght@400;500;600;700&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
@@ -67,7 +67,7 @@
     .cloud-pill.err { background: #FEF3F2; color: #B42318; }
 
     /* WORKSPACE */
-    .workspace { flex: 1; display: flex; overflow: hidden; }
+    .workspace { flex: 1; display: flex; overflow: hidden; min-height: 0; }
 
     /* LEFT ICON RAIL */
     .rail {
@@ -85,7 +85,7 @@
     /* LEFT DRAWER PANEL */
     .left-panel {
       width: 292px; background: var(--ui-surface); border-right: 1px solid var(--ui-border);
-      display: flex; flex-direction: column; flex-shrink: 0; overflow: hidden;
+      display: flex; flex-direction: column; flex-shrink: 0; overflow: hidden; min-height: 0;
     }
     .panel-head { padding: 12px 14px; border-bottom: 1px solid var(--ui-border); font-size: 12.5px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; }
     .panel-body { flex: 1; overflow-y: auto; padding: 12px 14px; }
@@ -94,21 +94,31 @@
 
     /* CENTER CANVAS */
     .canvas-area {
-      flex: 1; overflow-y: auto; background: var(--ui-bg);
-      display: flex; flex-direction: column; align-items: center; padding: 26px 20px 80px;
+      flex: 1; overflow-y: auto; min-height: 0; background: var(--ui-bg);
+      display: flex; flex-direction: column; align-items: center; padding: 26px 20px 100px;
+      -webkit-overflow-scrolling: touch;
     }
     .preview-frame {
-      width: 390px; max-width: 100%; background: var(--inv-bg); color: var(--inv-text); font-family: var(--inv-font-body);
+      width: 390px; max-width: 100%; flex-shrink: 0; height: auto; min-height: 500px;
+      background: var(--inv-bg); color: var(--inv-text); font-family: var(--inv-font-body);
       border-radius: 26px; box-shadow: 0 22px 60px rgba(0,0,0,0.13); border: 1px solid rgba(0,0,0,0.06);
       overflow: hidden; position: relative; transition: width 0.25s ease;
     }
+    body.mode-guest, body.mode-admin { overflow: auto; height: auto; }
+    body.mode-guest .app-shell, body.mode-admin .app-shell { height: auto; min-height: 100vh; }
+    body.pick-text #stickerLayerBack, body.pick-text #stickerLayerFront,
+    body.pick-text #photoLayerBack, body.pick-text #photoLayerFront { pointer-events: none !important; }
+    body.pick-text .placed-sticker, body.pick-text .placed-photo { pointer-events: none !important; }
+    body.pick-media #invitationContent .is-draggable { pointer-events: none !important; }
+    .placed-sticker.is-locked, .placed-photo.is-locked { pointer-events: none !important; }
     .preview-frame.desktop { width: 700px; border-radius: 16px; }
 
     /* RIGHT INSPECTOR (FIXED, NEVER COVERS CANVAS!) */
     .right-panel {
       width: 274px; background: var(--ui-surface); border-left: 1px solid var(--ui-border);
-      display: flex; flex-direction: column; flex-shrink: 0; overflow: hidden;
+      display: flex; flex-direction: column; flex-shrink: 0; overflow: hidden; min-height: 0;
     }
+    .right-panel-body { flex: 1; overflow-y: auto; min-height: 0; }
     .insp-empty { padding: 30px 18px; text-align: center; color: var(--ui-muted); font-size: 12px; line-height: 1.5; }
     .insp-section { padding: 12px 14px; border-bottom: 1px solid #F0ECE5; }
     .insp-label { display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; font-weight: 600; color: var(--ui-muted); margin-bottom: 4px; }
@@ -316,13 +326,18 @@
     <!-- TOP BAR -->
     <header class="topbar" id="topBar">
       <div class="topbar-left">
-        <div class="brand">Pulmakutse Stuudio <span class="brand-badge">v9</span></div>
+        <div class="brand">Pulmakutse Stuudio <span class="brand-badge">v10</span></div>
         <div class="seg-control" style="margin-left:10px;">
           <button class="seg-btn active" id="btnMobile" type="button">Mobiil</button>
           <button class="seg-btn" id="btnDesktop" type="button">Arvuti</button>
         </div>
         <button class="tb-btn" id="btnUndo" title="Назад (Ctrl+Z)" disabled>↶</button>
         <button class="tb-btn" id="btnRedo" title="Вперёд (Ctrl+Y)" disabled>↷</button>
+        <div class="seg-control" style="margin-left:6px;" title="Режим выбора мышью">
+          <button class="seg-btn active" id="pickAll" type="button">Всё</button>
+          <button class="seg-btn" id="pickText" type="button">✎ Текст</button>
+          <button class="seg-btn" id="pickMedia" type="button">✦ Стикеры</button>
+        </div>
       </div>
       <div class="topbar-center">
         <span class="cloud-pill" id="cloudPill">● Pilv: ühendan...</span>
@@ -536,9 +551,9 @@
           <span id="inspTitle">Инспектор</span>
           <button class="icon-sq" id="inspClearBtn" title="Закрыть выбор" style="display:none;">✕</button>
         </div>
-        <div id="inspContent" class="insp-empty">
+        <div class="right-panel-body"><div id="inspContent" class="insp-empty">
           Нажми на любой текст, стикер, фото или слой слева, чтобы настроить его здесь.
-        </div>
+        </div></div>
       </aside>
     </div>
   </div>
@@ -832,11 +847,11 @@
     }
 
     function renderMediaLayers() {
-      const mkSt = s => `<div class="placed-sticker ${mode==='builder'&&activeSel?.type==='sticker'&&activeSel.key===s.id?'selected':''}" data-sid="${s.id}" style="left:${s.x}%;top:${s.y}%;width:${s.width}px;opacity:${(s.opacity??100)/100};transform:translate(-50%,-50%) rotate(${s.rot||0}deg)${s.flipX?' scaleX(-1)':''};"><img src="${s.src}" draggable="false"></div>`;
+      const mkSt = s => `<div class="placed-sticker ${s.locked?'is-locked':''} ${mode==='builder'&&activeSel?.type==='sticker'&&activeSel.key===s.id?'selected':''}" data-sid="${s.id}" style="left:${s.x}%;top:${s.y}%;width:${s.width}px;opacity:${(s.opacity??100)/100};transform:translate(-50%,-50%) rotate(${s.rot||0}deg)${s.flipX?' scaleX(-1)':''};"><img src="${s.src}" draggable="false"></div>`;
       $('stickerLayerBack').innerHTML = config.placedStickers.filter(s=>s.layer==='back').map(mkSt).join('');
       $('stickerLayerFront').innerHTML = config.placedStickers.filter(s=>s.layer!=='back').map(mkSt).join('');
 
-      const mkPh = p => `<div class="placed-photo ${mode==='builder'&&activeSel?.type==='photo'&&activeSel.key===p.id?'selected':''}" data-pid="${p.id}" style="left:${p.x}%;top:${p.y}%;width:${p.width}px;transform:translate(-50%,-50%) rotate(${p.rot||0}deg);"><img src="${p.src}" draggable="false" style="clip-path:inset(${p.cropT||0}% ${p.cropR||0}% ${p.cropB||0}% ${p.cropL||0}%);border-radius:${p.rad||0}px;"></div>`;
+      const mkPh = p => `<div class="placed-photo ${p.locked?'is-locked':''} ${mode==='builder'&&activeSel?.type==='photo'&&activeSel.key===p.id?'selected':''}" data-pid="${p.id}" style="left:${p.x}%;top:${p.y}%;width:${p.width}px;transform:translate(-50%,-50%) rotate(${p.rot||0}deg);"><img src="${p.src}" draggable="false" style="clip-path:inset(${p.cropT||0}% ${p.cropR||0}% ${p.cropB||0}% ${p.cropL||0}%);border-radius:${p.rad||0}px;"></div>`;
       $('photoLayerBack').innerHTML = config.customPhotos.filter(p=>p.layer==='back').map(mkPh).join('');
       $('photoLayerFront').innerHTML = config.customPhotos.filter(p=>p.layer!=='back').map(mkPh).join('');
 
@@ -964,11 +979,12 @@
           <div class="insp-label"><span>Поворот</span><span id="sv2">${s.rot||0}°</span></div><input type="range" id="sr" min="-180" max="180" value="${s.rot||0}">
           <div class="insp-label"><span>Прозрачность</span><span id="sv3">${s.opacity??100}%</span></div><input type="range" id="so" min="10" max="100" value="${s.opacity??100}">
           <div class="f-group" style="margin-top:8px;"><label>Слой</label><select id="sl"><option value="front" ${s.layer!=='back'?'selected':''}>Перед текстом</option><option value="back" ${s.layer==='back'?'selected':''}>За текстом</option></select></div>
-          <div class="insp-row" style="margin-top:10px;"><button class="btn btn-soft btn-sm" id="sFlip">⇄ Отразить</button><button class="btn btn-danger btn-sm" id="sDel">Удалить</button></div>
+          <div class="insp-row" style="margin-top:10px;"><button class="btn btn-soft btn-sm" id="sFlip">⇄ Отразить</button><button class="btn btn-soft btn-sm" id="sLock">${s.locked?'🔓 Разблок.':'🔒 Заблок.'}</button></div><button class="btn btn-danger btn-block btn-sm" id="sDel" style="margin-top:6px;">Удалить</button><div style="display:none;"></div>
         </div>`;
         const up = () => { s.width=+$('sw').value; s.rot=+$('sr').value; s.opacity=+$('so').value; s.layer=$('sl').value; $('sv1').textContent=s.width+'px'; $('sv2').textContent=s.rot+'°'; $('sv3').textContent=s.opacity+'%'; save(); renderMediaLayers(); };
         ['sw','sr','so','sl'].forEach(i=>{ $(i).oninput=up; $(i).onchange=up; });
         $('sFlip').onclick = () => { s.flipX=!s.flipX; save(); renderMediaLayers(); };
+        $('sLock').onclick = () => { s.locked=!s.locked; save(); renderMediaLayers(); renderInspector(); toast(s.locked?'Стикер заблокирован — клики проходят к тексту!':'Стикер разблокирован'); };
         $('sDel').onclick = () => { config.placedStickers=config.placedStickers.filter(x=>x.id!==s.id); activeSel=null; save(); renderMediaLayers(); renderLayersTab(); renderInspector(); };
       }
 
@@ -988,6 +1004,23 @@
         const up = () => { p.width=+$('pw').value; p.rot=+$('pr').value; p.rad=+$('prad').value; p.layer=$('pl').value; p.cropT=+$('pt').value; p.cropB=+$('pb').value; p.cropL=+$('ple').value; p.cropR=+$('pri').value; save(); renderMediaLayers(); };
         ['pw','pr','prad','pl','pt','pb','ple','pri'].forEach(i=>{ $(i).oninput=up; $(i).onchange=up; });
         $('pDel').onclick = () => { config.customPhotos=config.customPhotos.filter(x=>x.id!==p.id); activeSel=null; save(); renderMediaLayers(); renderCustomPhotosGrid(); renderInspector(); };
+      }
+
+      if (activeSel.type === 'ft') {
+        const ft = (config.freeTexts||[]).find(x=>x.id===activeSel.key); if(!ft) return;
+        box.innerHTML = `<div class="insp-section">
+          <div class="f-group"><label>Текст</label><textarea rows="2" id="ftTxt">${esc(ft.text)}</textarea></div>
+          <div class="f-group"><label>Шрифт</label><select id="ftFont">${FONT_LIST.map(([v,n])=>`<option value="${v}" ${ft.font===v?'selected':''}>${n}</option>`).join('')}</select></div>
+          <div class="insp-row">
+            <div class="f-group"><label>Размер <span>${ft.size}px</span></label><input type="range" id="ftSize" min="10" max="72" value="${ft.size}"></div>
+            <div class="f-group"><label>Цвет</label><input type="color" id="ftCol" value="${ft.color||'#1d2630'}"></div>
+          </div>
+          <div class="insp-label"><span>Поворот</span><span>${ft.rot||0}°</span></div><input type="range" id="ftRot" min="-180" max="180" value="${ft.rot||0}">
+          <button class="btn btn-danger btn-block btn-sm" id="ftDel" style="margin-top:10px;">Удалить текст</button>
+        </div>`;
+        const up = () => { ft.text=$('ftTxt').value; ft.font=$('ftFont').value; ft.size=+$('ftSize').value; ft.color=$('ftCol').value; ft.rot=+$('ftRot').value; save(); renderFreeTexts(); renderFreeTextList(); };
+        ['ftTxt','ftFont','ftSize','ftCol','ftRot'].forEach(i=>{ $(i).oninput=up; $(i).onchange=up; });
+        $('ftDel').onclick = () => { config.freeTexts=config.freeTexts.filter(x=>x.id!==ft.id); activeSel=null; save(); renderFreeTexts(); renderFreeTextList(); renderInspector(); };
       }
     }
 
@@ -1150,6 +1183,19 @@
       $('panelTitle').textContent = paneTitles[b.dataset.pane];
     });
 
+    
+    // Pick mode (All / Text only / Media only)
+    const setPickMode = m => {
+      document.body.classList.remove('pick-text','pick-media');
+      $('pickAll').classList.remove('active'); $('pickText').classList.remove('active'); $('pickMedia').classList.remove('active');
+      if (m==='text') { document.body.classList.add('pick-text'); $('pickText').classList.add('active'); toast('Режим: только тексты (стикеры пропускают клики)'); }
+      else if (m==='media') { document.body.classList.add('pick-media'); $('pickMedia').classList.add('active'); toast('Режим: только стикеры и фото'); }
+      else { $('pickAll').classList.add('active'); }
+    };
+    $('pickAll').onclick = () => setPickMode('all');
+    $('pickText').onclick = () => setPickMode('text');
+    $('pickMedia').onclick = () => setPickMode('media');
+
     // Topbar
     $('btnMobile').onclick = () => { $('previewFrame').classList.remove('desktop'); $('btnMobile').classList.add('active'); $('btnDesktop').classList.remove('active'); };
     $('btnDesktop').onclick = () => { $('previewFrame').classList.add('desktop'); $('btnDesktop').classList.add('active'); $('btnMobile').classList.remove('active'); };
@@ -1178,7 +1224,7 @@
     };
 
     // Controls bindings
-    ['selHeroBgMode','selHeroEdge','selTimeline'].forEach(id=>$(id).onchange=e=>{ config[id.replace('sel','').replace(/^./,c=>c.toLowerCase())]=e.target.value; applyTheme(); renderAll(); save(); });
+    [['selHeroBgMode','heroBgMode'],['selHeroEdge','heroEdge'],['selTimeline','timelineStyle']].forEach(([id,key])=>{ $(id).onchange=e=>{ config[key]=e.target.value; applyTheme(); renderAll(); save(); }; });
     $('toggleTimelineLine').onchange = e => { config.hideTimelineLine=!e.target.checked; renderAll(); save(); };
     [['pickPrimary','primaryColor'],['pickAccent','accentColor'],['pickBg','bgColor'],['pickHeroText','heroTextColor']].forEach(([id,k])=>$(id).oninput=e=>{ config[k]=e.target.value; applyTheme(); renderAll(); save(); });
     ['name1','name2','namesLayout','date','heroImg','musicUrl','musicStyle','musicBtnColor','welcomeText','venueName','venueAddress','mapUrl','transportText','hotelsText','dresscodeText','adultsOnlyText','giftText','ibanRecipient','iban','adminPin'].forEach(k=>{
