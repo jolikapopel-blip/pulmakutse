@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Online-Kutsete Stuudio v12 PRO</title>
+  <title>Online-Kutsete Stuudio v13 PRO</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Caveat:wght@500;700&family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Great+Vibes&family=Inter:wght@400;500;600;700&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
@@ -326,7 +326,7 @@
     <!-- TOP BAR -->
     <header class="topbar" id="topBar">
       <div class="topbar-left">
-        <div class="brand">Pulmakutse Stuudio <span class="brand-badge">v12</span></div>
+        <div class="brand">Pulmakutse Stuudio <span class="brand-badge">v13</span></div>
         <div class="seg-control" style="margin-left:10px;">
           <button class="seg-btn active" id="btnMobile" type="button">Mobiil</button>
           <button class="seg-btn" id="btnDesktop" type="button">Arvuti</button>
@@ -1274,6 +1274,7 @@
       if (tag === 'input' || tag === 'textarea' || tag === 'select' || document.activeElement?.isContentEditable) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); applyHist(e.shiftKey ? hIdx+1 : hIdx-1); return; }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); applyHist(hIdx+1); return; }
+      if (e.key === 'Escape') { activeSel = null; document.querySelectorAll('.selected-el').forEach(x=>x.classList.remove('selected-el')); renderInspector(); return; }
       if (!activeSel) return;
       if (e.key === 'Delete' || e.key === 'Backspace') {
         if (activeSel.type === 'sticker') { config.placedStickers = config.placedStickers.filter(x=>x.id!==activeSel.key); activeSel=null; save(); renderMediaLayers(); renderLayersTab(); renderInspector(); }
