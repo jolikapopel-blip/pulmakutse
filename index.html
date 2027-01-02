@@ -1289,8 +1289,7 @@
         const lines = [['Семья','Гость','Статус','Аллергия'].join(',')];
         all.forEach(g => lines.push([g.fam, g.name, g.attending, g.allergy||'—'].map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')));
         const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob(['﻿'+lines.join('
-')], { type: 'text/csv;charset=utf-8;' }));
+        a.href = URL.createObjectURL(new Blob(['\uFEFF'+lines.join('\n')], { type: 'text/csv;charset=utf-8;' }));
         a.download = `rsvp-${currentSlug||'guests'}.csv`; a.click();
       };
     }
