@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Online-Kutsete Stuudio v13 PRO</title>
+  <title>Online-Kutsete Stuudio v14 ULTRA</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Caveat:wght@500;700&family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Great+Vibes&family=Inter:wght@400;500;600;700&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
@@ -278,6 +278,13 @@
     .tl-line .inv-sched-wrap { border-left: 2px solid var(--inv-primary); }
     .tl-dashed .inv-sched-wrap { border-left: 2px dashed var(--inv-primary); }
     .tl-wave .inv-sched-wave-svg { position: absolute; left: 0; top: 0; width: 26px; height: 100%; }
+    .inv-sched-wrap.no-tl-line { border-left: none !important; text-align: center; }
+    .inv-sched-wrap.no-tl-line .inv-sched-item { padding-left: 0 !important; }
+    .inv-sched-wrap.no-tl-line .inv-sched-wave-svg { display: none !important; }
+    .dash-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .dash-add-form { display: grid; grid-template-columns: 1.2fr 1.2fr 1fr 1fr auto; gap: 8px; background: var(--ui-subtle); border: 1px solid var(--ui-border); padding: 12px; border-radius: 12px; margin-bottom: 14px; }
+    @media (max-width: 720px) { .dash-add-form { grid-template-columns: 1fr; } .dash-stats { grid-template-columns: repeat(2, 1fr); } }
+    .hero-gap-handle { margin-top: 0; }
     .inv-btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 22px; border-radius: 99px; border: none; font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; text-decoration: none; cursor: pointer; margin-top: 12px; }
     .inv-btn-primary { background: var(--inv-primary); color: #fff; }
     .inv-swatches { display: flex; justify-content: center; gap: 10px; margin-top: 14px; }
@@ -326,7 +333,7 @@
     <!-- TOP BAR -->
     <header class="topbar" id="topBar">
       <div class="topbar-left">
-        <div class="brand">Pulmakutse Stuudio <span class="brand-badge">v13</span></div>
+        <div class="brand">Pulmakutse Stuudio <span class="brand-badge">v14</span></div>
         <div class="seg-control" style="margin-left:10px;">
           <button class="seg-btn active" id="btnMobile" type="button">Mobiil</button>
           <button class="seg-btn" id="btnDesktop" type="button">Arvuti</button>
@@ -744,13 +751,14 @@
             else if (nl === 'two_top') namesHtml = `<span>${esc(config.name1)}</span><span>&amp; ${esc(config.name2)}</span>`;
             else if (nl === 'two_bot') namesHtml = `<span>${esc(config.name1)} &amp;</span><span>${esc(config.name2)}</span>`;
             const isStacked = nl !== 'auto';
+            const heroGap = Number((config.blockGaps && config.blockGaps['hero']) || 0);
             html += `<section class="inv-hero hero-edge-${config.heroEdge||'fade'}" style="background:transparent!important;">
               <div class="inv-hero-content">
                 <div><div class="inv-subtitle" data-el-key="hero_sub">Meie pulmapäev</div></div>
                 <div><h1 class="inv-names ${isStacked?'names-stack':''}" data-el-key="hero_names" style="font-size:${config.namesSize||56}px;">${namesHtml}</h1></div>
                 <div><div class="inv-date" data-el-key="hero_date">${dd}.${mm}.${yyyy}</div></div>
               </div>
-            </section>`;
+            </section><div class="blk-gap-handle hero-gap-handle" data-gap-for="hero" style="height:${Math.max(10,heroGap)}px;"><span class="blk-gap-pill">${heroGap>0?'+'+heroGap+'px':'Отступ от обложки'}</span></div>`;
             break;
           }
           case 'music': {
@@ -782,7 +790,7 @@
           case 'schedule': {
             const wSvg = (!config.hideTimelineLine && config.timelineStyle==='wave') ? `<svg class="inv-sched-wave-svg" viewBox="0 0 26 260" preserveAspectRatio="none"><path d="M13,0 Q24,35 13,65 T13,130 T13,195 T13,260" fill="none" stroke="${config.blockStyles[id]==='wave'?'#fff':config.primaryColor}" stroke-width="2"/></svg>` : '';
             const rows = (config.schedule||[]).map((it,i)=>`<div class="inv-sched-item"><div class="inv-sched-time" data-el-key="sc_t_${i}">${esc(it.time)}</div><div data-el-key="sc_d_${i}">${esc(it.title)}</div></div>`).join('');
-            html += wrapBlk(id, `<div class="inv-subtitle" data-el-key="sc_sub">Päeva kulg</div><h2 class="inv-title" data-el-key="sc_title">Päevakava</h2><div class="inv-sched-wrap" style="${config.hideTimelineLine?'border:none!important;':''}">${wSvg}${rows}</div>`);
+            html += wrapBlk(id, `<div class="inv-subtitle" data-el-key="sc_sub">Päeva kulg</div><h2 class="inv-title" data-el-key="sc_title">Päevakava</h2><div class="inv-sched-wrap ${config.hideTimelineLine?'no-tl-line':''}">${wSvg}${rows}</div>`);
             break;
           }
           case 'venue':
@@ -898,7 +906,7 @@
 
     function renderFreeTexts() {
       const layer = $('freeTextLayer');
-      layer.innerHTML = (config.freeTexts||[]).map(f=>`<div class="free-text-box ${mode==='builder'&&activeSel?.type==='ft'&&activeSel.key===f.id?'selected':''}" data-ftid="${f.id}" style="left:${f.x}%;top:${f.y}%;font-family:${f.font};font-size:${f.size}px;color:${f.color};transform:translate(-50%,-50%) rotate(${f.rot||0}deg);">${esc(f.text)}</div>`).join('');
+      layer.innerHTML = (config.freeTexts||[]).map(f=>`<div class="free-text-box ${mode==='builder'&&activeSel?.type==='ft'&&activeSel.key===f.id?'selected':''}" data-ftid="${f.id}" style="left:${f.x}%;top:${f.y}%;font-family:${f.font||config.fontBody};font-size:${f.size||20}px;font-weight:${f.bold?700:400};font-style:${f.italic?'italic':'normal'};letter-spacing:${f.ls||0}px;color:${f.color||config.textColor};transform:translate(-50%,-50%) rotate(${f.rot||0}deg);">${esc(f.text)}</div>`).join('');
       if (mode!=='builder') return;
       const frame = $('previewFrame');
       layer.querySelectorAll('.free-text-box').forEach(el => {
@@ -1027,16 +1035,31 @@
         const ft = (config.freeTexts||[]).find(x=>x.id===activeSel.key); if(!ft) return;
         box.innerHTML = `<div class="insp-section">
           <div class="f-group"><label>Текст</label><textarea rows="2" id="ftTxt">${esc(ft.text)}</textarea></div>
-          <div class="f-group"><label>Шрифт</label><select id="ftFont">${FONT_LIST.map(([v,n])=>`<option value="${v}" ${ft.font===v?'selected':''}>${n}</option>`).join('')}</select></div>
+          <div class="f-group"><label>Шрифт</label><select id="ftFont">${FONT_LIST.map(([v,n])=>`<option value="${v}" ${(ft.font||'')===v?'selected':''}>${n}</option>`).join('')}</select></div>
           <div class="insp-row">
-            <div class="f-group"><label>Размер <span>${ft.size}px</span></label><input type="range" id="ftSize" min="10" max="72" value="${ft.size}"></div>
+            <div class="f-group"><label>Размер <span id="ftSizeVal">${ft.size||20}px</span></label><input type="range" id="ftSize" min="10" max="84" value="${ft.size||20}"></div>
             <div class="f-group"><label>Цвет</label><input type="color" id="ftCol" value="${ft.color||'#1d2630'}"></div>
           </div>
-          <div class="insp-label"><span>Поворот</span><span>${ft.rot||0}°</span></div><input type="range" id="ftRot" min="-180" max="180" value="${ft.rot||0}">
-          <button class="btn btn-danger btn-block btn-sm" id="ftDel" style="margin-top:10px;">Удалить текст</button>
+          <div class="insp-row" style="margin-top:4px;">
+            <label style="display:flex;align-items:center;gap:5px;font-size:11px;cursor:pointer;"><input type="checkbox" id="ftBold" ${ft.bold?'checked':''}> Жирный</label>
+            <label style="display:flex;align-items:center;gap:5px;font-size:11px;cursor:pointer;"><input type="checkbox" id="ftItalic" ${ft.italic?'checked':''}> Курсив</label>
+          </div>
+          <div class="insp-label"><span>Интервал букв</span><span id="ftLsVal">${ft.ls||0}px</span></div><input type="range" id="ftLs" min="-2" max="12" step="0.5" value="${ft.ls||0}">
+          <div class="insp-label"><span>Поворот</span><span id="ftRotVal">${ft.rot||0}°</span></div><input type="range" id="ftRot" min="-180" max="180" value="${ft.rot||0}">
+          <div class="insp-row" style="margin-top:10px;">
+            <button class="btn btn-soft btn-sm" id="ftDup">Дублировать</button>
+            <button class="btn btn-danger btn-sm" id="ftDel">Удалить</button>
+          </div>
         </div>`;
-        const up = () => { ft.text=$('ftTxt').value; ft.font=$('ftFont').value; ft.size=+$('ftSize').value; ft.color=$('ftCol').value; ft.rot=+$('ftRot').value; save(); renderFreeTexts(); renderFreeTextList(); };
-        ['ftTxt','ftFont','ftSize','ftCol','ftRot'].forEach(i=>{ $(i).oninput=up; $(i).onchange=up; });
+        const up = () => {
+          ft.text=$('ftTxt').value; ft.font=$('ftFont').value; ft.size=+$('ftSize').value;
+          ft.color=$('ftCol').value; ft.bold=$('ftBold').checked; ft.italic=$('ftItalic').checked;
+          ft.ls=+$('ftLs').value; ft.rot=+$('ftRot').value;
+          $('ftSizeVal').textContent=ft.size+'px'; $('ftLsVal').textContent=ft.ls+'px'; $('ftRotVal').textContent=ft.rot+'°';
+          save(); renderFreeTexts(); renderFreeTextList();
+        };
+        ['ftTxt','ftFont','ftSize','ftCol','ftBold','ftItalic','ftLs','ftRot'].forEach(i=>{ $(i).oninput=up; $(i).onchange=up; });
+        $('ftDup').onclick = () => { const c=Object.assign({},ft,{id:'ft-'+Date.now(),x:Math.min(95,(ft.x||50)+4),y:Math.min(95,(ft.y||40)+4)}); config.freeTexts.push(c); activeSel={type:'ft',key:c.id,label:'Текст'}; save(); renderFreeTexts(); renderFreeTextList(); renderInspector(); };
         $('ftDel').onclick = () => { config.freeTexts=config.freeTexts.filter(x=>x.id!==ft.id); activeSel=null; save(); renderFreeTexts(); renderFreeTextList(); renderInspector(); };
       }
     }
@@ -1177,21 +1200,99 @@
       toast('Сохранено в облако: '+currentSlug); loadCloudList();
     }
 
+    let rsvpSearchQuery = '';
     async function renderDashboard() {
       if (sb && currentInvId) {
         const { data } = await sb.from('rsvps').select('*').eq('invitation_id', currentInvId).order('created_at',{ascending:false});
-        rsvps = data||[];
+        if (data) rsvps = data;
       }
-      const all = []; rsvps.forEach(r=>(r.guests||[]).forEach(g=>all.push({...g, fam:r.family_name})));
-      $('dashboardContainer').innerHTML = `<div class="dashboard-wrap"><h2 style="margin:0;">${esc(config.name1)} &amp; ${esc(config.name2)} — RSVP</h2>
+      const all = [];
+      rsvps.forEach((r, ri) => (r.guests||[]).forEach((g, gi) => all.push({...g, fam:r.family_name, rId:r.id, rIdx:ri, gIdx:gi})));
+      const q = (rsvpSearchQuery||'').toLowerCase().trim();
+      const filtered = q ? all.filter(g => (g.name||'').toLowerCase().includes(q) || (g.fam||'').toLowerCase().includes(q) || (g.allergy||'').toLowerCase().includes(q)) : all;
+
+      $('dashboardContainer').innerHTML = `<div class="dashboard-wrap">
+        <div class="dash-toolbar">
+          <h2 style="margin:0;">${esc(config.name1)} &amp; ${esc(config.name2)} — Список гостей (RSVP)</h2>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input type="text" id="rsvpSearch" placeholder="Поиск гостя..." value="${esc(rsvpSearchQuery)}" style="width:170px;">
+            <button class="btn btn-soft btn-sm" id="exportRsvpCsv">Экспорт CSV</button>
+          </div>
+        </div>
         <div class="dash-stats">
           <div class="stat-card"><div class="stat-val">${all.filter(g=>g.attending==='Jah').length}</div><div class="stat-lbl">Придут</div></div>
           <div class="stat-card"><div class="stat-val">${all.filter(g=>g.attending==='Ei').length}</div><div class="stat-lbl">Не придут</div></div>
           <div class="stat-card"><div class="stat-val">${all.filter(g=>g.allergy&&g.allergy!=='—').length}</div><div class="stat-lbl">Аллергии</div></div>
-          <div class="stat-card"><div class="stat-val">${rsvps.length}</div><div class="stat-lbl">Семей</div></div>
+          <div class="stat-card"><div class="stat-val">${rsvps.length}</div><div class="stat-lbl">Записей</div></div>
         </div>
-        <table class="rsvp-table"><thead><tr><th>Семья</th><th>Гость</th><th>Статус</th><th>Аллергия</th></tr></thead>
-        <tbody>${all.map(g=>`<tr><td>${esc(g.fam)}</td><td>${esc(g.name)}</td><td><span class="${g.attending==='Jah'?'pill-yes':'pill-no'}">${esc(g.attending)}</span></td><td>${esc(g.allergy)}</td></tr>`).join('')||'<tr><td colspan="4" style="text-align:center;padding:18px;color:var(--ui-muted);">Пока нет ответов</td></tr>'}</tbody></table></div>`;
+        <div class="dash-add-form">
+          <input type="text" id="addGuestFam" placeholder="Семья / группа">
+          <input type="text" id="addGuestName" placeholder="Имя гостя *">
+          <select id="addGuestAtt"><option value="Jah">Jah (Придёт)</option><option value="Ei">Ei (Не придёт)</option></select>
+          <input type="text" id="addGuestAllergy" placeholder="Аллергия / заметка">
+          <button class="btn btn-primary btn-sm" id="addGuestBtn">+ Добавить</button>
+        </div>
+        <table class="rsvp-table"><thead><tr><th>Семья</th><th>Гость</th><th>Статус</th><th>Аллергия</th><th style="width:90px;">Действия</th></tr></thead>
+        <tbody>${filtered.map(g=>`<tr>
+          <td>${esc(g.fam)}</td>
+          <td><strong>${esc(g.name)}</strong></td>
+          <td><span class="${g.attending==='Jah'?'pill-yes':'pill-no'}" style="cursor:pointer;" data-toggle-att="${g.rIdx}:${g.gIdx}" title="Нажми, чтобы переключить статус">${esc(g.attending)}</span></td>
+          <td>${esc(g.allergy||'—')}</td>
+          <td>
+            <button class="icon-sq" data-edit-g="${g.rIdx}:${g.gIdx}" title="Редактировать">✎</button>
+            <button class="icon-sq" data-del-g="${g.rIdx}:${g.gIdx}" title="Удалить" style="color:var(--ui-danger);">✕</button>
+          </td>
+        </tr>`).join('')||'<tr><td colspan="5" style="text-align:center;padding:18px;color:var(--ui-muted);">Пока нет гостей — добавь выше или дождись ответов.</td></tr>'}</tbody></table></div>`;
+
+      $('rsvpSearch').oninput = e => { rsvpSearchQuery = e.target.value; renderDashboard(); $('rsvpSearch').focus(); };
+      $('addGuestBtn').onclick = async () => {
+        const name = $('addGuestName').value.trim(); if (!name) return toast('Введите имя гостя!');
+        const fam = $('addGuestFam').value.trim() || name;
+        const entry = { family_name: fam, guests: [{ name, attending: $('addGuestAtt').value, allergy: $('addGuestAllergy').value.trim() || '—' }], note: '' };
+        if (sb && currentInvId) {
+          const { data, error } = await sb.from('rsvps').insert([{ invitation_id: currentInvId, ...entry }]).select().single();
+          if (error) return toast('Ошибка: ' + error.message);
+          rsvps.unshift(data);
+        } else { rsvps.unshift({ id: 'loc-'+Date.now(), ...entry }); }
+        toast('Гость добавлен!'); renderDashboard();
+      };
+      $('dashboardContainer').querySelectorAll('[data-toggle-att]').forEach(el => el.onclick = async () => {
+        const [ri, gi] = el.dataset.toggleAtt.split(':').map(Number);
+        const rec = rsvps[ri]; if (!rec || !rec.guests[gi]) return;
+        rec.guests[gi].attending = rec.guests[gi].attending === 'Jah' ? 'Ei' : 'Jah';
+        if (sb && rec.id && !String(rec.id).startsWith('loc-')) await sb.from('rsvps').update({ guests: rec.guests }).eq('id', rec.id);
+        renderDashboard();
+      });
+      $('dashboardContainer').querySelectorAll('[data-edit-g]').forEach(btn => btn.onclick = async () => {
+        const [ri, gi] = btn.dataset.editG.split(':').map(Number);
+        const rec = rsvps[ri]; if (!rec || !rec.guests[gi]) return;
+        const g = rec.guests[gi];
+        const nName = prompt('Имя гостя:', g.name); if (nName === null) return;
+        const nAll = prompt('Аллергия / заметка:', g.allergy || '—'); if (nAll === null) return;
+        g.name = nName.trim() || g.name; g.allergy = nAll.trim() || '—';
+        if (sb && rec.id && !String(rec.id).startsWith('loc-')) await sb.from('rsvps').update({ guests: rec.guests }).eq('id', rec.id);
+        toast('Обновлено'); renderDashboard();
+      });
+      $('dashboardContainer').querySelectorAll('[data-del-g]').forEach(btn => btn.onclick = async () => {
+        const [ri, gi] = btn.dataset.delG.split(':').map(Number);
+        const rec = rsvps[ri]; if (!rec) return;
+        rec.guests.splice(gi, 1);
+        if (rec.guests.length === 0) {
+          if (sb && rec.id && !String(rec.id).startsWith('loc-')) await sb.from('rsvps').delete().eq('id', rec.id);
+          rsvps.splice(ri, 1);
+        } else {
+          if (sb && rec.id && !String(rec.id).startsWith('loc-')) await sb.from('rsvps').update({ guests: rec.guests }).eq('id', rec.id);
+        }
+        toast('Удалено'); renderDashboard();
+      });
+      $('exportRsvpCsv').onclick = () => {
+        const lines = [['Семья','Гость','Статус','Аллергия'].join(',')];
+        all.forEach(g => lines.push([g.fam, g.name, g.attending, g.allergy||'—'].map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')));
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob(['﻿'+lines.join('
+')], { type: 'text/csv;charset=utf-8;' }));
+        a.download = `rsvp-${currentSlug||'guests'}.csv`; a.click();
+      };
     }
 
     /* ================= INIT & EVENTS ================= */
